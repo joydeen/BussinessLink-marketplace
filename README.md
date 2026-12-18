@@ -1,5 +1,7 @@
 # BusinessLink Marketplace: live build
 
+This copy of `index.html` is already pointed at the BusinessLink Supabase project, and the schema is applied. To reuse it with another project, put that project's URL and publishable key into `SB_URL` and `SB_KEY`.
+
 Three parts: `index.html` (the whole app in one file), `schema.sql` (database, security rules and image storage) and a free Supabase project that runs them. Customers, sellers and admins use real accounts, and every listing, order and message is stored in your own database.
 
 ## Set up (about 15 minutes)

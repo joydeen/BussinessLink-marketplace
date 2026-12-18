@@ -125,6 +125,9 @@ language sql stable security definer set search_path = public as $$
   )
 $$;
 
+revoke all on function public.in_thread(uuid) from public, anon;
+grant execute on function public.in_thread(uuid) to authenticated;
+
 -- ===== new accounts get a profile =====
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -134,6 +137,7 @@ begin
   on conflict (id) do nothing;
   return new;
 end $$;
+revoke all on function public.handle_new_user() from public, anon, authenticated;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
@@ -141,7 +145,7 @@ insert into public.profiles (id) select id from auth.users on conflict (id) do n
 
 -- ===== guards: only admins can change roles, verification, suspension, moderation =====
 -- (Running statements from the SQL editor, where there is no signed-in user, is allowed.)
-create or replace function public.guard_profile() returns trigger language plpgsql as $$
+create or replace function public.guard_profile() returns trigger language plpgsql set search_path = public as $$
 begin
   if auth.uid() is not null and not public.is_admin() then new.role := old.role; end if;
   return new;
@@ -150,7 +154,7 @@ drop trigger if exists guard_profile on public.profiles;
 create trigger guard_profile before update on public.profiles
   for each row execute function public.guard_profile();
 
-create or replace function public.guard_store() returns trigger language plpgsql as $$
+create or replace function public.guard_store() returns trigger language plpgsql set search_path = public as $$
 begin
   if auth.uid() is not null and not public.is_admin() then
     if tg_op = 'INSERT' then
@@ -170,7 +174,7 @@ drop trigger if exists guard_store on public.stores;
 create trigger guard_store before insert or update on public.stores
   for each row execute function public.guard_store();
 
-create or replace function public.guard_product() returns trigger language plpgsql as $$
+create or replace function public.guard_product() returns trigger language plpgsql set search_path = public as $$
 begin
   if auth.uid() is not null and not public.is_admin() then
     if tg_op = 'INSERT' then
@@ -342,15 +346,20 @@ create policy "saved sellers own" on public.saved_sellers for all to authenticat
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 -- ===== public sales counts (used for "trending"; shows totals only, no buyer details) =====
-create or replace view public.product_sales as
-  select oi.product_id, sum(oi.qty)::int as sold
+drop view if exists public.product_sales;
+create or replace function public.product_sales() returns table (product_id uuid, sold int)
+language sql stable security definer set search_path = public as $$
+  select oi.product_id, sum(oi.qty)::int
   from public.order_items oi join public.orders o on o.id = oi.order_id
   where o.status <> 6 and oi.product_id is not null
-  group by oi.product_id;
+  group by oi.product_id
+$$;
+revoke all on function public.product_sales() from public;
+grant execute on function public.product_sales() to anon, authenticated;
 
 -- ===== table privileges (row-level security above decides which rows) =====
 grant usage on schema public to anon, authenticated;
-grant select on public.stores, public.products, public.product_sales to anon, authenticated;
+grant select on public.stores, public.products to anon, authenticated;
 grant select on public.profiles, public.orders, public.order_items, public.threads,
                 public.messages, public.wishlist, public.saved_sellers to authenticated;
 grant insert, update, delete on public.stores, public.products to authenticated;

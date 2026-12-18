@@ -69,7 +69,7 @@ TYPES=['Individual seller','Small business','Registered company','Wholesaler','M
 VER=['Not verified','Verified business','Verification pending'],ACC=['#102A56','#1F4E8C','#0F5C4D','#7B1E3A'],K='blmp3',
 U={up:0,after:null,gi:0,ims:[],r:'c',v:'home',sv:'ov',q:'',cat:'',mx:'',loc:'',cd:'',sty:'',ty:'',so:'pop',dq:'',di:'',dt:'',pid:null,sid:null,th:null,ed:null,cf:null,im:null,pv:'d'};
 /* BusinessLink Marketplace, live build. Setup steps are in README.md. Paste your Supabase values here: */
-const SB_URL='',SB_KEY='';
+const SB_URL='https://tdooarlsdyeeqghhduzt.supabase.co',SB_KEY='sb_publishable_TwuhIa5BCFI7Ncb7u5KLdA_uAv_cVd2';
 const CONFIGURED=!!(SB_URL&&SB_KEY),HOST=location.host||'businesslink.com';
 let SESS=null;try{SESS=JSON.parse(localStorage.getItem('bl_sess'))}catch(e){}
 const setSess=s=>{SESS=s;try{if(s)localStorage.setItem('bl_sess',JSON.stringify(s));else localStorage.removeItem('bl_sess')}catch(e){}},
@@ -96,7 +96,7 @@ let S={stores:[],products:[],orders:[],threads:[],sold:{},prof:null,mine:null,wi
 try{S.cart=JSON.parse(localStorage.getItem('bl_cart'))||[];S.recent=JSON.parse(localStorage.getItem('bl_recent'))||[]}catch(e){}
 function save(){try{localStorage.setItem('bl_cart',JSON.stringify(S.cart));localStorage.setItem('bl_recent',JSON.stringify(S.recent))}catch(e){}}
 async function loadPublic(){
-const [st,pr,so]=await Promise.all([rest('stores?select=*&status=eq.active&order=created_at.desc'),rest('products?select=*&status=eq.published&order=created_at.desc&limit=1000'),rest('product_sales?select=*').catch(()=>[])]);
+const [st,pr,so]=await Promise.all([rest('stores?select=*&status=eq.active&order=created_at.desc'),rest('products?select=*&status=eq.published&order=created_at.desc&limit=1000'),rest('rpc/product_sales',{method:'POST',body:{}}).catch(()=>[])]);
 S.sold={};so.forEach(x=>{S.sold[x.product_id]=x.sold});S.stores=st.map(mapS);S.products=pr.map(mapP)}
 async function loadMine(){
 if(!SESS){S.prof=S.mine=null;return}
