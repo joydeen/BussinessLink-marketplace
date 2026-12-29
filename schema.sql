@@ -6,9 +6,20 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   name text, phone text, address text,
+  business_type text check (business_type in ('Retailer','Wholesaler','Supplier') or business_type is null),
+  main_category text, town text, reg_number text, description text,
+  profile_done boolean not null default false,
   role text not null default 'user' check (role in ('user','admin')),
   created_at timestamptz not null default now()
 );
+
+-- Existing projects: add the business profile columns if they are missing.
+alter table public.profiles add column if not exists business_type text;
+alter table public.profiles add column if not exists main_category text;
+alter table public.profiles add column if not exists town text;
+alter table public.profiles add column if not exists reg_number text;
+alter table public.profiles add column if not exists description text;
+alter table public.profiles add column if not exists profile_done boolean not null default false;
 
 create table if not exists public.stores (
   id uuid primary key default gen_random_uuid(),
@@ -48,6 +59,7 @@ create table if not exists public.products (
   moderated boolean not null default false,
   created_at timestamptz not null default now()
 );
+alter table public.products add column if not exists unit text check (unit is null or char_length(unit) <= 24);
 create index if not exists products_store_idx on public.products (store_id);
 create index if not exists products_status_idx on public.products (status, created_at desc);
 
@@ -94,6 +106,13 @@ create table if not exists public.messages (
 );
 create index if not exists messages_thread_idx on public.messages (thread_id, created_at);
 
+-- chat requests: a buyer sends a request first; the store owner accepts it before both sides can chat
+alter table public.threads add column if not exists status text not null default 'pending';
+alter table public.threads drop constraint if exists threads_status_check;
+alter table public.threads add constraint threads_status_check check (status in ('pending','accepted'));
+update public.threads t set status = 'accepted'
+ where t.status = 'pending' and exists (select 1 from public.messages m where m.thread_id = t.id);
+
 create table if not exists public.wishlist (
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   product_id uuid not null references public.products(id) on delete cascade,
@@ -110,6 +129,12 @@ create table if not exists public.saved_sellers (
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin')
+$$;
+
+create or replace function public.is_verified() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from auth.users u where u.id = auth.uid()
+                and (u.email_confirmed_at is not null or u.phone_confirmed_at is not null))
 $$;
 
 create or replace function public.owns_store(sid uuid) returns boolean
@@ -132,8 +157,9 @@ grant execute on function public.in_thread(uuid) to authenticated;
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, name, phone)
-  values (new.id, coalesce(new.raw_user_meta_data->>'name', ''), coalesce(new.raw_user_meta_data->>'phone', ''))
+  insert into public.profiles (id, name, phone, business_type)
+  values (new.id, coalesce(new.raw_user_meta_data->>'name', ''), coalesce(new.raw_user_meta_data->>'phone', ''),
+          nullif(new.raw_user_meta_data->>'business_type', ''))
   on conflict (id) do nothing;
   return new;
 end $$;
@@ -302,14 +328,14 @@ end $$;
 create policy "profiles read own" on public.profiles for select to authenticated
   using (id = auth.uid());
 create policy "profiles update own" on public.profiles for update to authenticated
-  using (id = auth.uid()) with check (id = auth.uid());
+  using (id = auth.uid() and public.is_verified()) with check (id = auth.uid() and public.is_verified());
 
 create policy "stores read" on public.stores for select
   using (status = 'active' or owner = auth.uid() or public.is_admin());
 create policy "stores insert" on public.stores for insert to authenticated
-  with check (owner = auth.uid());
+  with check (owner = auth.uid() and public.is_verified());
 create policy "stores update" on public.stores for update to authenticated
-  using (owner = auth.uid() or public.is_admin()) with check (owner = auth.uid() or public.is_admin());
+  using ((owner = auth.uid() and public.is_verified()) or public.is_admin()) with check ((owner = auth.uid() and public.is_verified()) or public.is_admin());
 create policy "stores delete" on public.stores for delete to authenticated
   using (public.is_admin());
 
@@ -317,12 +343,12 @@ create policy "products read" on public.products for select using (
   (status = 'published' and exists (select 1 from public.stores s where s.id = store_id and s.status = 'active'))
   or public.owns_store(store_id) or public.is_admin());
 create policy "products insert" on public.products for insert to authenticated
-  with check (public.owns_store(store_id));
+  with check (public.owns_store(store_id) and public.is_verified());
 create policy "products update" on public.products for update to authenticated
-  using (public.owns_store(store_id) or public.is_admin())
-  with check (public.owns_store(store_id) or public.is_admin());
+  using ((public.owns_store(store_id) and public.is_verified()) or public.is_admin())
+  with check ((public.owns_store(store_id) and public.is_verified()) or public.is_admin());
 create policy "products delete" on public.products for delete to authenticated
-  using (public.owns_store(store_id) or public.is_admin());
+  using ((public.owns_store(store_id) and public.is_verified()) or public.is_admin());
 
 -- orders and messages are private to the buyer and the store owner (admins are not included)
 create policy "orders read" on public.orders for select to authenticated
@@ -335,10 +361,16 @@ create policy "threads read" on public.threads for select to authenticated
   using (buyer = auth.uid() or public.owns_store(store_id));
 create policy "threads insert" on public.threads for insert to authenticated
   with check (buyer = auth.uid());
+create policy "threads update" on public.threads for update to authenticated
+  using (public.owns_store(store_id)) with check (public.owns_store(store_id));
+create policy "threads delete" on public.threads for delete to authenticated
+  using (public.owns_store(store_id) or buyer = auth.uid());
 create policy "messages read" on public.messages for select to authenticated
   using (public.in_thread(thread_id));
 create policy "messages insert" on public.messages for insert to authenticated
-  with check (sender = auth.uid() and public.in_thread(thread_id));
+  with check (sender = auth.uid() and public.in_thread(thread_id)
+    and exists (select 1 from public.threads t where t.id = thread_id
+                and (t.status = 'accepted' or (t.status = 'pending' and t.buyer = auth.uid()))));
 
 create policy "wishlist own" on public.wishlist for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
@@ -357,6 +389,22 @@ $$;
 revoke all on function public.product_sales() from public;
 grant execute on function public.product_sales() to anon, authenticated;
 
+-- ===== public business directory =====
+-- Suppliers, wholesalers and retailers can be found by anyone. Only business details are exposed
+-- (no delivery address, role or other private profile fields).
+drop view if exists public.business_directory;
+create view public.business_directory as
+select p.id as user_id, p.name, p.business_type, p.main_category, p.town,
+       p.phone, p.description, p.reg_number, p.created_at,
+       s.id as store_id, s.name as store_name, s.slug as store_slug,
+       s.logo_url, s.accent, s.verification, s.location,
+       (select count(*) from public.products pr
+         where pr.store_id = s.id and pr.status = 'published')::int as product_count
+from public.profiles p
+left join public.stores s on s.owner = p.id and s.status = 'active'
+where p.profile_done = true and p.business_type is not null;
+grant select on public.business_directory to anon, authenticated;
+
 -- ===== table privileges (row-level security above decides which rows) =====
 grant usage on schema public to anon, authenticated;
 grant select on public.stores, public.products to anon, authenticated;
@@ -365,6 +413,7 @@ grant select on public.profiles, public.orders, public.order_items, public.threa
 grant insert, update, delete on public.stores, public.products to authenticated;
 grant update on public.profiles to authenticated;
 grant insert on public.threads, public.messages to authenticated;
+grant update, delete on public.threads to authenticated;
 grant insert, delete on public.wishlist, public.saved_sellers to authenticated;
 
 -- ===== image storage =====
