@@ -1,0 +1,35 @@
+{
+  "name": "BusinessLink Marketplace",
+  "short_name": "BusinessLink",
+  "description": "Buy and sell across Zimbabwe. Suppliers, wholesalers and retailers in one marketplace.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B2350",
+  "theme_color": "#0B2350",
+  "lang": "en-ZW",
+  "dir": "ltr",
+  "categories": ["shopping", "business"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

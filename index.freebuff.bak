@@ -1,0 +1,2871 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>BusinessLink Marketplace</title>
+    <script>try {var blt = localStorage.getItem('bl_theme'); if (blt == 'dark' || blt == 'light') document.documentElement.setAttribute('data-theme', blt)} catch (e) { }</script>
+    <meta name="description" content="BusinessLink Marketplace: buy and sell across Zimbabwe.">
+    <meta name="theme-color" content="#0B2350">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="BusinessLink Marketplace">
+    <meta property="og:description" content="BusinessLink Marketplace: buy and sell across Zimbabwe.">
+    <meta property="og:image" content="og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="BusinessLink Marketplace">
+    <meta name="twitter:description" content="BusinessLink Marketplace: buy and sell across Zimbabwe.">
+    <meta name="twitter:image" content="og-image.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="BusinessLink">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <style>
+        /* ===== Base ===== */
+        :root {
+            --ac: #0B2350;
+            --mid: #8fbcff;
+            --br: #60a5fa;
+            --ok: #60a5fa;
+            --bg: #f6f9fc;
+            --sf: #e3edf7;
+            --bd: rgba(11, 35, 80, .16);
+            --tx: #0B2350;
+            --phi: #4a6396;
+            --tint2: #111c33;
+            --shd: 0 8px 22px rgba(0, 0, 0, .35);
+            --shd2: 0 18px 36px rgba(0, 0, 0, .5);
+            --gold: #F5C542
+        }
+        @media (prefers-color-scheme: dark) {
+            html:not([data-theme]) {
+                color-scheme: dark;
+                --ac: #0B2350;
+                --mid: #8fbcff;
+                --br: #60a5fa;
+                --ok: #60a5fa;
+                --bg: #0b1320;
+                --sf: #121e31;
+                --bd: rgba(11, 35, 80, .5);
+                --tx: #e8f1ff;
+                --phi: #7d9fd8
+            }
+        }
+        [data-theme="dark"] {
+            --ac: #0B2350;
+            --mid: #8fbcff;
+            --br: #60a5fa;
+            --ok: #60a5fa;
+            --bg: #0b1320;
+            --sf: #121e31;
+            --bd: rgba(11, 35, 80, .5);
+            --tx: #e8f1ff;
+            --phi: #7d9fd8
+        }
+        *,
+        ::before,
+        ::after {
+            box-sizing: inherit
+        }
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: env(safe-area-inset-top, 0px);
+            -webkit-text-size-adjust: 100%;
+            max-width: 100%;
+            overflow-x: hidden
+        }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--tx);
+            font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            max-width: 100%;
+            overflow-x: hidden
+        }
+        #app {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column
+        }
+        #page {
+            flex: 1 0 auto
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0 0 auto;
+            height: env(safe-area-inset-top, 0px);
+            background: linear-gradient(90deg, #0B2350, #1A6FE0);
+            z-index: 30
+        }
+        a {
+            color: var(--mid);
+            cursor: pointer;
+            text-decoration: none;
+            transition: color .18s ease
+        }
+        a:hover {
+            color: var(--br);
+            text-decoration: underline
+        }
+        button {
+            font: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+            border: 0;
+            background: 0;
+            color: inherit;
+            transition: transform .16s ease, box-shadow .16s ease, color .16s ease, background .16s ease
+        }
+        button:active {
+            transform: scale(.97)
+        }
+        input,
+        textarea,
+        select {
+            font: inherit;
+            color: inherit
+        }
+        .b {
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            perspective: 1000px;
+            transform-style: preserve-3d
+        }
+        .w {
+            max-width: 728px;
+            margin: 0 auto;
+            padding: 0 16px;
+            width: 100%
+        }
+        .main {
+            padding-top: 14px;
+            padding-bottom: 22px
+        }
+        .skip {
+            position: absolute;
+            left: 16px;
+            top: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: var(--sf);
+            color: var(--tx);
+            font: .8125rem/.95 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+            z-index: 25;
+            clip: rect(1px, 1px, 1px, 1px);
+            overflow: hidden;
+            white-space: nowrap;
+            border: 0
+        }
+        .skip:focus {
+            top: 4px;
+            clip: auto;
+            position: fixed;
+            width: auto;
+            height: auto;
+            background: var(--sf);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 2px solid #fff;
+            outline-offset: 1px;
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, .25)
+        }
+        /* ===== Header ===== */
+        .hd {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: linear-gradient(90deg, #081A3E 0%, #0B2350 55%, #1758B8 100%);
+            overflow: hidden
+        }
+        .hd .w {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+            padding-right: 12px
+        }
+        .hd .lg {
+            height: 34px;
+            width: 128px;
+            flex: 0 0 auto;
+            display: block;
+            border-radius: 6px
+        }
+        .hd .tx {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 5px 8px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: .2px;
+            background: 0;
+            border: 0;
+            line-height: 1.2
+        }
+        .hd .tx b {
+            display: inline;
+            color: var(--gold);
+            font-weight: 700
+        }
+        .hd .sp {
+            flex: 1 1 auto
+        }
+        .hd .rt {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+        .hd .ic {
+            width: 34px;
+            height: 34px;
+            padding: 7px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, .12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600
+        }
+        .hd .ic[aria-current="true"] {
+            background: var(--gold);
+            color: #0B2350
+        }
+        .hd .ic svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor
+        }
+        .hd .ic svg path {
+            fill: currentColor
+        }
+        .hd .ic svg:hover {
+            fill: currentColor
+        }
+        .hd .ic:hover {
+            background: rgba(255, 255, 255, .2)
+        }
+        .hd .ic:focus-visible {
+            background: #fff;
+            color: var(--br)
+        }
+        .hd .tb {
+            padding: 0 10px;
+            height: 22px;
+            line-height: 22px;
+            font-size: 12px;
+            color: #cfe0ff;
+            background: rgba(255, 255, 255, .14);
+            border-radius: 999px;
+            font-weight: 600;
+            letter-spacing: .4px;
+            white-space: nowrap;
+            flex: 0 0 auto
+        }
+        .hd .tb b {
+            color: var(--gold)
+        }
+        .hd .tb span {
+            color: #fff
+        }
+        .hd .tb .dot {
+            margin-left: 6px;
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gold);
+            vertical-align: middle
+        }
+        .hd .tb .dot.g {
+            background: #7be388
+        }
+        /* ===== Nav ===== */
+        .nv {
+            position: -webkit-sticky;
+            position: sticky;
+            top: 0;
+            z-index: 19;
+            background: linear-gradient(90deg, #081A3E 0%, #0B2350 55%, #1758B8 100%)
+        }
+        .nv .w {
+            display: flex;
+            gap: 2px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-top: 0;
+            padding-bottom: 0;
+            height: 42px;
+            align-items: center
+        }
+        .nv .w::-webkit-scrollbar {
+            display: none
+        }
+        .nv a {
+            color: #cfe0ff;
+            padding: 9px 12px;
+            white-space: nowrap;
+            font-size: 15px;
+            border-bottom: 2px solid transparent;
+            transition: color .18s ease, background .18s ease
+        }
+        .nv a:hover {
+            color: var(--br);
+            text-decoration: underline
+        }
+        .nv a span {
+            color: var(--gold);
+            margin-right: 6px;
+            font: 600 9px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+            letter-spacing: .5px;
+            vertical-align: 1px
+        }
+        .nv a[aria-current="true"] {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+            background: rgba(255, 255, 255, .08)
+        }
+        .nv a:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 1px
+        }
+        .nv .sp {
+            flex: 1 1 auto;
+            height: 1px;
+            background: rgba(255, 255, 255, .3)
+        }
+        .nv .st {
+            color: #cfe0ff;
+            padding: 9px 12px;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 0;
+            background: 0;
+            cursor: pointer
+        }
+        .nv .st svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor
+        }
+        .nv .st:hover {
+            color: var(--br)
+        }
+        /* ===== FAB ===== */
+        .fab {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 40;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0B2350, #1758B8);
+            color: var(--gold);
+            box-shadow: 0 6px 18px rgba(11, 35, 80, .4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 400;
+            line-height: 1;
+            border: 0;
+            cursor: pointer;
+            padding: 0;
+            transition: transform .18s ease, box-shadow .18s ease, background .18s ease
+        }
+        .fab:hover {
+            transform: scale(1.04);
+            box-shadow: 0 10px 26px rgba(11, 35, 80, .5);
+            background: linear-gradient(135deg, #123a7a, #1f6cb5)
+        }
+        .fab:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 2px
+        }
+        .fab svg {
+            width: 26px;
+            height: 26px;
+            fill: currentColor
+        }
+        /* ===== AI panel ===== */
+        .ai-panel {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(11, 35, 80, .55);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .18s ease, visibility .18s ease
+        }
+        .ai-panel.open {
+            opacity: 1;
+            visibility: visible
+        }
+        .ai-card {
+            width: 100%;
+            max-width: 440px;
+            max-height: calc(100vh - 32px);
+            background: var(--bg);
+            color: var(--tx);
+            border-radius: 18px;
+            box-shadow: var(--shd2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(12px);
+            transition: transform .18s ease
+        }
+        .ai-panel.open .ai-card {
+            transform: translateY(0)
+        }
+        .ai-h {
+            flex: 0 0 auto;
+            padding: 14px 16px;
+            background: linear-gradient(90deg, #081A3E, #0B2350);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--bd)
+        }
+        .ai-h .nm {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: .2px;
+            flex: 1 1 auto
+        }
+        .ai-h .nm b {
+            color: var(--gold)
+        }
+        .ai-h .ic {
+            flex: 0 0 auto;
+            width: 30px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, .14);
+            color: var(--gold);
+            font-size: 16px
+        }
+        .ai-h .ic svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor
+        }
+        .ai-b {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            padding: 14px 14px 8px;
+            min-height: 240px;
+            max-height: 46vh;
+            scrollbar-width: thin
+        }
+        .ai-b::-webkit-scrollbar {
+            width: 8px
+        }
+        .ai-b::-webkit-scrollbar-track {
+            background: var(--sf)
+        }
+        .ai-b::-webkit-scrollbar-thumb {
+            background: var(--bd);
+            border-radius: 8px
+        }
+        .ai-m {
+            display: flex;
+            gap: 10px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            border-radius: 14px;
+            max-width: 92%;
+            align-items: flex-start;
+            background: var(--sf);
+            color: var(--tx)
+        }
+        .ai-m.bot {
+            flex-direction: row;
+            background: #e7f1ff;
+            color: #0B2350
+        }
+        .ai-m.user {
+            flex-direction: row-reverse;
+            background: #0B2350;
+            color: #fff
+        }
+        .ai-m .io {
+            max-width: 88%;
+            font-size: 15px;
+            line-height: 1.5;
+            word-break: break-word
+        }
+        .ai-m .ico {
+            flex: 0 0 auto;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            background: #1758B8;
+            flex-shrink: 0
+        }
+        .ai-m.user .ico {
+            background: var(--phi)
+        }
+        .ai-m.bot .ico {
+            background: var(--ac)
+        }
+        .ai-m .b {
+            flex: 1 1 auto;
+            min-width: 0
+        }
+        .ai-m.user .b {
+            text-align: right
+        }
+        .ai-m .b p {
+            margin: 0
+        }
+        .ai-m .b p+p {
+            margin-top: 6px
+        }
+        .ai-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 2px 0 4px
+        }
+        .ai-dots i {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--phi);
+            animation: ai-d 1s ease-in-out infinite
+        }
+        .ai-dots i:nth-child(2) {
+            animation-delay: .2s
+        }
+        .ai-dots i:nth-child(3) {
+            animation-delay: .4s
+        }
+        @keyframes ai-d {
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+                opacity: .35
+            }
+            30% {
+                transform: translateY(-7px);
+                opacity: 1
+            }
+        }
+        .ai-ft {
+            flex: 0 0 auto;
+            padding: 10px 14px;
+            background: var(--sf);
+            border-top: 1px solid var(--bd)
+        }
+        .ai-ft .row {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+        .ai-ft input {
+            flex: 1 1 auto;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--bd);
+            background: #fff;
+            min-width: 0
+        }
+        .ai-ft input:disabled {
+            background: var(--sf);
+            color: var(--mid)
+        }
+        .ai-ft input:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .ai-ft button {
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #0B2350;
+            color: #fff;
+            font-weight: 600;
+            font-size: 15px;
+            white-space: nowrap;
+            transition: background .16s ease, transform .16s ease
+        }
+        .ai-ft button:hover {
+            background: #123a7a;
+            transform: translateY(-1px)
+        }
+        .ai-ft button:disabled {
+            background: var(--bd);
+            color: var(--mid);
+            cursor: not-allowed;
+            transform: none
+        }
+        .ai-ft button:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .ai-ft .q {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+            padding: 6px 4px 0
+        }
+        .ai-ft .q button {
+            background: #fff;
+            color: var(--tx);
+            border: 1px solid var(--bd);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: color .16s ease, border-color .16s ease
+        }
+        .ai-ft .q button:hover {
+            background: var(--sf);
+            border-color: var(--phi)
+        }
+        .ai-ft .q button:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .ai-ft .q.hidden {
+            display: none
+        }
+        .toast {
+            position: fixed;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            background: #0B2350;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: var(--shd);
+            max-width: 90vw;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+            pointer-events: none
+        }
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(-4px)
+        }
+        .toast a {
+            color: var(--gold);
+            text-decoration: underline
+        }
+        /* ===== Admin ===== */
+        .admin {
+            padding-top: 14px;
+            padding-bottom: 30px
+        }
+        .admin h1 {
+            font-size: 22px;
+            margin: 0 0 6px;
+            font-weight: 700
+        }
+        .admin .sub {
+            color: var(--mid);
+            margin: 0 0 16px;
+            font-size: 15px
+        }
+        .admin .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--bd);
+            padding-bottom: 0
+        }
+        .admin .tabs button {
+            padding: 9px 14px;
+            border-radius: 9px 9px 0 0;
+            font-weight: 600;
+            font-size: 14px;
+            background: var(--sf);
+            color: var(--tx);
+            border: 0;
+            transition: background .16s ease, color .16s ease, border-color .16s ease
+        }
+        .admin .tabs button[aria-selected="true"] {
+            background: #fff;
+            color: var(--ac);
+            border-color: var(--bd);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px
+        }
+        .admin .tabs button:hover {
+            background: #fff;
+            color: var(--ac)
+        }
+        .admin .card {
+            background: #fff;
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            overflow: hidden
+        }
+        .admin .card h2 {
+            margin: 0;
+            padding: 12px 16px;
+            font-size: 15px;
+            color: var(--tx);
+            background: var(--sf);
+            border-bottom: 1px solid var(--bd);
+            font-weight: 600
+        }
+        .admin .card .body {
+            padding: 12px 16px
+        }
+        .admin .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--bd)
+        }
+        .admin .row:last-child {
+            border-bottom: 0
+        }
+        .admin .row .nm {
+            flex: 1 1 200px;
+            min-width: 0
+        }
+        .admin .row .nm b {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--tx)
+        }
+        .admin .row .nm small {
+            color: var(--mid);
+            font-size: 13px
+        }
+        .admin .row .meta {
+            flex: 0 0 auto;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: var(--sf);
+            font-size: 12px;
+            color: var(--tx);
+            font-weight: 600
+        }
+        .admin .row .meta.pending {
+            background: #fef3c7;
+            color: #92400e
+        }
+        .admin .row .meta.paid {
+            background: #dcfce7;
+            color: #166534
+        }
+        .admin .row .meta.done {
+            background: #dbeafe;
+            color: #1e40af
+        }
+        .admin .row .meta.role {
+            background: var(--bg);
+            border: 1px solid var(--bd)
+        }
+        .admin .row .meta.role.admin {
+            background: #dcfce7;
+            color: #166534
+        }
+        .admin .row .meta.role.buyer {
+            background: #fef3c7;
+            color: #92400e
+        }
+        .admin .row .meta.role.seller {
+            background: #e0f2fe;
+            color: #0c4a6e
+        }
+        .admin .row button {
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: var(--ac);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            border: 0;
+            white-space: nowrap;
+            transition: background .16s ease
+        }
+        .admin .row button:hover {
+            background: #123a7a
+        }
+        .admin .row select {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--bd);
+            background: #fff;
+            font-size: 13px;
+            color: var(--tx)
+        }
+        .admin .row select:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .admin .row button:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .admin .empty {
+            padding: 18px;
+            text-align: center;
+            color: var(--mid);
+            font-size: 14px
+        }
+        .admin .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px
+        }
+        .admin .grid .item {
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            padding: 10px;
+            background: var(--sf)
+        }
+        .admin .grid .item .nm {
+            font-weight: 600;
+            font-size: 14px
+        }
+        .admin .grid .item small {
+            color: var(--mid);
+            font-size: 13px
+        }
+        .admin .grid .item .btn {
+            margin-top: 8px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: var(--ac);
+            color: #fff;
+            border: 0;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            transition: background .16s ease
+        }
+        .admin .grid .item .btn:hover {
+            background: #123a7a
+        }
+        .admin .grid .item .btn:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .admin .grid .item.remove {
+            opacity: .55
+        }
+        .admin .grid .item.remove .btn {
+            background: #dc2626
+        }
+        .admin .grid .item.remove .btn:hover {
+            background: #b91c1c
+        }
+        .admin .chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding: 12px 0 4px;
+            height: 150px;
+        }
+        .admin .chart .bar {
+            flex: 1 1 0;
+            background: var(--ac);
+            border-radius: 6px 6px 0 0;
+            min-height: 8px;
+            position: relative
+        }
+        .admin .chart .bar .lbl {
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 11px;
+            color: var(--mid)
+        }
+        .admin .chart .bar .val {
+            position: absolute;
+            top: -18px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--tx)
+        }
+        .admin .chart .bar.w {
+            background: var(--gold)
+        }
+        .admin .chart .bar.l {
+            background: var(--phi)
+        }
+        .admin .legend {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 8px 0 12px;
+            font-size: 13px
+        }
+        .admin .legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--tx)
+        }
+        .admin .legend span i {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            display: inline-block
+        }
+        .admin .legend span i.c0 {
+            background: var(--ac)
+        }
+        .admin .legend span i.c1 {
+            background: var(--gold)
+        }
+        .admin .legend span i.c2 {
+            background: var(--phi)
+        }
+        .admin .pb {
+            padding: 14px 16px;
+            background: var(--sf);
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+        .admin .pb b {
+            font-size: 15px
+        }
+        .admin .pb small {
+            color: var(--mid);
+            font-size: 13px
+        }
+        .admin .pb button {
+            background: var(--ac);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 0;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background .16s ease
+        }
+        .admin .pb button:hover {
+            background: #123a7a
+        }
+        .admin .pb button:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .admin .toast {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 70;
+            background: #0B2350;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            max-width: 90vw;
+            box-shadow: var(--shd);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+            pointer-events: none
+        }
+        .admin .toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(4px)
+        }
+        .admin .toast a {
+            color: var(--gold)
+        }
+        .admin .hint {
+            font-size: 13px;
+            color: var(--mid);
+            margin-top: 8px
+        }
+        .admin .hint code {
+            background: var(--sf);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font: .8125rem/1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+            color: var(--tx)
+        }
+        .admin .hint kbd {
+            background: var(--sf);
+            border: 1px solid var(--bd);
+            border-bottom-width: 2px;
+            border-radius: 5px;
+            padding: 1px 5px;
+            font: .75rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+            color: var(--tx)
+        }
+        .admin .page {
+            display: none
+        }
+        .admin .page.active {
+            display: block
+        }
+        .admin footer {
+            margin-top: 24px;
+            padding-top: 12px;
+            border-top: 1px solid var(--bd);
+            font-size: 13px;
+            color: var(--mid);
+            text-align: center
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0
+        }
+        /* ===== Sections ===== */
+        .brand {
+            position: relative;
+            margin-top: 10px;
+            background: linear-gradient(180deg, var(--sf) 0%, transparent 100%);
+            padding-bottom: 10px
+        }
+        .brand h1 {
+            margin: 0 0 4px;
+            font-size: 22px;
+            color: var(--tx);
+            line-height: 1.2
+        }
+        .brand p {
+            margin: 0 0 10px;
+            color: var(--mid);
+            font-size: 15px
+        }
+        .brand .sri {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+        .brand .sri a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: #fff;
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            color: var(--tx);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none
+        }
+        .brand .sri a svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor
+        }
+        .brand .sri a:hover {
+            border-color: var(--br);
+            color: var(--br)
+        }
+        .brand .sri a[data-active="true"] {
+            background: var(--ac);
+            color: #fff;
+            border-color: var(--ac)
+        }
+        .brand .sri a[data-active="true"] svg {
+            fill: currentColor
+        }
+        .brand .sri a:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .brand .c {
+            padding: 8px 12px;
+            background: var(--sf);
+            color: var(--tx);
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500
+        }
+        .brand .c svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--tx)
+        }
+        /* ===== Feed ===== */
+        .feed {
+            min-height: 280px
+        }
+        .card .h {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--bd);
+            background: var(--sf);
+        }
+        .card .h b {
+            font-size: 16px
+        }
+        .card .h small {
+            color: var(--mid);
+            font-size: 13px
+        }
+        .card .h .sr {
+            display: flex;
+            gap: 4px
+        }
+        .card .h .sr button {
+            padding: 5px 10px;
+            border-radius: 7px;
+            background: #fff;
+            border: 1px solid var(--bd);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--tx);
+            transition: background .14s ease, border-color .14s ease
+        }
+        .card .h .sr button.on {
+            background: var(--ac);
+            color: #fff;
+            border-color: var(--ac)
+        }
+        .card .h .sr button:hover {
+            background: var(--sf)
+        }
+        .card .h .sr button:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .card .h .st {
+            background: 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--tx);
+            padding: 4px 10px;
+            border: 0;
+            cursor: pointer;
+            text-decoration: underline;
+            color: var(--br)
+        }
+        .card .h .st:hover {
+            color: var(--br)
+        }
+        .grid2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 10px
+        }
+        .it {
+            background: #fff;
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform .14s ease, box-shadow .14s ease;
+            text-decoration: none;
+            color: inherit;
+            display: block
+        }
+        .it:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shd)
+        }
+        .it:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .it .img {
+            height: 150px;
+            background: var(--sf);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--mid);
+            font-size: 13px;
+            overflow: hidden
+        }
+        .it .img img {
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+            display: block
+        }
+        .it img {
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+            display: block
+        }
+        .it .bd {
+            padding: 10px 12px
+        }
+        .it .bd .nm {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--tx);
+            margin: 0 0 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block
+        }
+        .it .bd .pr {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ac);
+            margin: 0 0 4px
+        }
+        .it .bd .pr.d {
+            color: #b91c1c
+        }
+        .it .bd small {
+            color: var(--mid);
+            font-size: 12px
+        }
+        .it .bd .id {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--mid);
+            background: var(--sf);
+            padding: 2px 8px;
+            border-radius: 999px
+        }
+        .it .bd .id.buyer {
+            background: #dcfce7;
+            color: #166534
+        }
+        .it .bd .id.seller {
+            background: #e0f2fe;
+            color: #0c4a6e
+        }
+        .it .bottom {
+            padding: 0 12px 10px;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+        .it .bottom .b {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: var(--sf);
+            color: var(--tx);
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+            border: 0;
+            cursor: pointer;
+            transition: background .14s ease, color .14s ease
+        }
+        .it .bottom .b:hover {
+            background: var(--ac);
+            color: #fff
+        }
+        .it .bottom .b:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .it .bottom .b.del {
+            background: #dc2626;
+            color: #fff
+        }
+        .it .bottom .b.del:hover {
+            background: #b91c1c
+        }
+        .it .tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 0 12px 10px
+        }
+        .it .tags span {
+            background: var(--sf);
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            color: var(--mid);
+            font-weight: 500
+        }
+        .empty {
+            padding: 34px 16px;
+            text-align: center;
+            color: var(--mid);
+            font-size: 14px
+        }
+        .empty b {
+            color: var(--tx)
+        }
+        .u {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--bd)
+        }
+        .u:last-child {
+            border-bottom: 0
+        }
+        .u .nm {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            background: var(--sf);
+            border-radius: 8px;
+            margin: 0 10px
+        }
+        .u .nm b {
+            font-weight: 600;
+            font-size: 14px
+        }
+        .u .nm small {
+            color: var(--mid);
+            font-size: 12px
+        }
+        .u .nm .go {
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: var(--ac);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background .14s ease
+        }
+        .u .nm .go:hover {
+            background: #123a7a
+        }
+        .u .nm .go:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .u .nm .rm {
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: #dc2626;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background .14s ease
+        }
+        .u .nm .rm:hover {
+            background: #b91c1c
+        }
+        .u .nm .rm:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .u .nm .rm[disabled] {
+            opacity: .5;
+            cursor: not-allowed
+        }
+        .stat {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px
+        }
+        .stat .v {
+            background: #fff;
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            padding: 12px 14px;
+            text-align: center
+        }
+        .stat .v b {
+            display: block;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--ac);
+            line-height: 1.1
+        }
+        .stat .v small {
+            color: var(--mid);
+            font-size: 13px
+        }
+        .mbe {
+            background: var(--sf);
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: inherit;
+            font-weight: 600;
+            font-size: 15px;
+            transition: background .14s ease
+        }
+        .mbe:hover {
+            background: #fff
+        }
+        .mbe svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--br)
+        }
+        .mbe:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .mbe small {
+            color: var(--mid);
+            font-weight: 400;
+            margin-left: 4px
+        }
+        .o {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            background: #fff;
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            margin-bottom: 8px
+        }
+        .o .nm {
+            font-weight: 600;
+            font-size: 14px
+        }
+        .o .nm b {
+            display: block;
+            font-size: 15px;
+            color: var(--tx)
+        }
+        .o .nm small {
+            color: var(--mid);
+            font-size: 12px
+        }
+        .o .rm {
+            padding: 6px 14px;
+            border-radius: 8px;
+            background: #dc2626;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            border: 0;
+            cursor: pointer;
+            transition: background .14s ease
+        }
+        .o .rm:hover {
+            background: #b91c1c
+        }
+        .o .rm:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .cabs.has-seller-clearance .seller-only {
+            display: block
+        }
+        .chan {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 4px 0 10px
+        }
+        .chan .ic {
+            width: 34px;
+            height: 34px;
+            background: var(--sf);
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--tx);
+            border: 1px solid var(--bd);
+            transition: border-color .14s ease, background .14s ease
+        }
+        .chan .ic.on {
+            background: var(--ac);
+            color: #fff;
+            border-color: var(--ac)
+        }
+        .chan .ic:focus-visible {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .chan .ic svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor
+        }
+        .chan .ic label {
+            cursor: pointer
+        }
+        .chan .ic:focus-within {
+            outline: 2px solid var(--br);
+            outline-offset: 1px
+        }
+        .chan .ic .lbl {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap
+        }
+        .chan .ic[aria-pressed="true"] {
+            background: var(--ac);
+            color: #fff;
+            border-color: var(--ac)
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <a class="skip" href="#main">Skip to main content</a>
+
+        <!-- ===== Header ===== -->
+        <header class="hd" role="banner">
+            <div class="w">
+                <img class="lg" src="logo-mark.png" alt="" aria-hidden="true">
+                <h1 class="tx"><b>Business</b>Link</h1>
+                <div class="sp"></div>
+                <div class="rt">
+                    <span class="tb" role="status" aria-live="polite"><b>USD</b> · all prices in US dollars <span class="dot" aria-hidden="true"></span></span>
+                    <a href="#/help" class="ic" aria-label="Help and contact">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6h-2.5l-1.3-1.3A9 9 0 0 0 5.2 2.7L4 4.1v10.7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6zM11 11h2v2h-2z"/></svg>
+                    </a>
+                    <a href="#/admin" class="ic" aria-label="Admin">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zM12 12.5c-.8 0-1.5-.7-1.5-1.5s.7-1.5 1.5-1.5 1.5.7 1.5 1.5-.7 1.5-1.5 1.5z"/></svg>
+                    </a>
+                    <a href="#/account" class="ic" aria-label="Account">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="9" cy="9.5" r="1.5" fill="currentColor"/><circle cx="15" cy="9.5" r="1.5" fill="currentColor"/></svg>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===== Nav ===== -->
+        <nav class="nv" aria-label="Main">
+            <div class="w">
+                <a href="#/" data-page="home"><span>H</span>Home</a>
+                <a href="#/marketplace" data-page="marketplace"><span>M</span>Marketplace</a>
+                <a href="#/sell" data-page="sell"><span>S</span>Sell</a>
+                <a href="#/contact" data-page="contact"><span>C</span>Contact</a>
+                <a href="#/help" data-page="help"><span>?</span>Help &amp; contact</a>
+                <div class="sp" aria-hidden="true"></div>
+                <button class="st" data-page="admin" aria-label="Admin" onclick="location.hash='#/admin'">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zM12 12.5c-.8 0-1.5-.7-1.5-1.5s.7-1.5 1.5-1.5 1.5.7 1.5 1.5-.7 1.5-1.5 1.5z"/></svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- ===== Main ===== -->
+        <main id="main" class="w main">
+            <section class="brand" id="page">
+                <h1 id="ptitle">BusinessLink Marketplace</h1>
+                <p id="pdesc">Buy and sell across Zimbabwe.</p>
+                <div id="phtml"></div>
+            </section>
+        </main>
+
+        <!-- ===== Chat panel ===== -->
+        <div class="ai-panel" id="ai" hidden>
+            <div class="ai-card" role="dialog" aria-modal="true" aria-labelledby="ai-h-n">
+                <div class="ai-h">
+                    <span class="ic" id="ai-h-ic" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M21 6h-2.5l-1.3-1.3A9 9 0 0 0 5.2 2.7L4 4.1v10.7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6zM11 11h2v2h-2z"/></svg>
+                    </span>
+                    <span class="nm" id="ai-h-n"><b>Business</b>Link helper</span>
+                    <button class="ic" data-ai="close" aria-label="Close chat">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+                    </button>
+                    <button class="ic" data-ai="clear" aria-label="Delete chat">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M14 6V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2M5 8v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+                    </button>
+                </div>
+                <div class="ai-b" id="ai-msgs" aria-live="polite" aria-atomic="false"></div>
+                <div class="ai-ft">
+                    <div class="row">
+                        <input id="ai-inp" type="text" placeholder="Ask the helper anything…" autocomplete="off" aria-label="Ask the helper">
+                        <button id="ai-send" type="button">Ask</button>
+                    </div>
+                    <div class="q hidden" id="ai-q" aria-label="Suggested questions">
+                        <button type="button" data-ai-q="How does this site work?">How it works</button>
+                        <button type="button" data-ai-q="How do I buy a product?">How do I buy?</button>
+                        <button type="button" data-ai-q="How do I sell?">How do I sell?</button>
+                        <button type="button" data-ai-q="How do I contact support?">Support</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="fab" id="fab" aria-label="Open BusinessLink helper">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6h-2.5l-1.3-1.3A9 9 0 0 0 5.2 2.7L4 4.1v10.7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6zM11 11h2v2h-2z"/></svg>
+        </button>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <script>
+        /* ===== Config ===== */
+        const SB_URL = 'https://tdooarlsdyeeqghhduzt.supabase.co';
+        const SB_KEY  = 'sb_publishable_TwuhIa5BCFI7Ncb7u5KLdA_uAv_cVd2';
+        const AI_URL  = SB_URL + '/functions/v1/chat';
+
+        /* ===== State ===== */
+        const $   = s => document.querySelector(s);
+        const $all= s => Array.from(document.querySelectorAll(s));
+        const wait= ms => new Promise(r => setTimeout(r, ms));
+        const toastTimer = ms => v => { toast(v); setTimeout(() => toast(''), ms) };
+
+        /* ===== Top bar currency label ===== */
+        const tb = document.querySelector('.hd .tb');
+        tb.innerHTML = '<b>USD</b> · all prices in US dollars <span class="dot" aria-hidden="true"></span>';
+
+        /* ===== Router ===== */
+        const UI = {
+            home:     { title: 'BusinessLink Marketplace', desc: 'Buy and sell across Zimbabwe.' },
+            marketplace:{ title: 'Marketplace', desc: 'Browse live listings.' },
+            sell:     { title: 'Sell', desc: 'Create a listing.' },
+            contact:  { title: 'Contact', desc: 'Message a seller.' },
+            help:     { title: 'Help &amp; contact', desc: 'Get help and contact numbers.' },
+            admin:    { title: 'Admin', desc: 'Manage the marketplace.' }
+        };
+        let page = 'home';
+        let pageReady = false;
+
+        function showPage(name) {
+            if (name && UI[name]) {
+                document.getElementById('ptitle').innerHTML = UI[name].title;
+                document.getElementById('pdesc').innerHTML = UI[name].desc;
+            }
+            page = name || 'home';
+            build();
+        }
+
+        function build() {
+            const h = document.getElementById('phtml');
+            h.innerHTML = '';
+            const ctrl = $(`#grid`);
+            if (ctrl) ctrl.innerHTML = '';
+            pageReady = false;
+            if (page === 'home') buildHome();
+            if (page === 'marketplace') buildMarketplace();
+            if (page === 'sell') buildSell();
+            if (page === 'contact') buildContact();
+            if (page === 'help') buildHelp();
+            if (page === 'admin') buildAdmin();
+            pageReady = true;
+        }
+
+        /* ===== Helpers ===== */
+        function rest(op, body, signal) {
+            const hd = { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY };
+            const opts = { method: op, headers: hd };
+            if (body !== undefined) opts.body = JSON.stringify(body);
+            if (signal) opts.signal = signal;
+            return fetch(SB_URL + '/rest/v1/' + op, opts).then(r => r.json().catch(() => ({})));
+        }
+
+        function rpc(name, body) {
+            if (typeof SB_URL === 'undefined' || typeof SB_KEY === 'undefined') throw new Error('Supabase config missing');
+            return fetch(SB_URL + '/rpc/' + name, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
+                body: JSON.stringify(body)
+            }).then(r => r.json().catch(() => ({})));
+        }
+
+        function mark(opt, id, ok) {
+            const el = $(`#${CSS.escape(id)}`);
+            if (!el) return;
+            el.dataset.active = ok ? 'true' : '';
+            el.classList.toggle('on', ok);
+            el.setAttribute('aria-pressed', ok ? 'true' : 'false');
+            if (ok) el.classList.add('on'); else el.classList.remove('on');
+        }
+
+        function chip(text, cls) {
+            const s = document.createElement('span');
+            s.className = 'id' + (cls ? ' ' + cls : '');
+            s.textContent = text;
+            return s;
+        }
+
+        function imgTag(src, w, h, alt) {
+            const i = document.createElement('img');
+            i.src = src;
+            if (w) i.width = w;
+            if (h) i.height = h;
+            i.alt = alt || '';
+            i.loading = 'lazy';
+            return i;
+        }
+
+        function btn(label, id, cls, type, title, handler) {
+            const b = document.createElement('button');
+            if (label) b.textContent = label;
+            if (id) b.id = id;
+            if (cls) b.className = cls;
+            if (type) b.type = type;
+            if (title) b.title = title;
+            if (handler) b.addEventListener('click', handler);
+            return b;
+        }
+
+        function ml(u, t, e) {
+            const a = document.createElement('a');
+            a.href = u;
+            if (t) a.textContent = t;
+            if (e) a.addEventListener('click', e);
+            return a;
+        }
+
+        function nm(u, t) {
+            const a = document.createElement('a');
+            a.href = u;
+            if (t) a.textContent = t;
+            return a;
+        }
+
+        function pl(u) {
+            const a = document.createElement('a');
+            a.href = u;
+            return a;
+        }
+
+        function price(amount, currency) {
+            const c = (currency || 'USD');
+            if (c === 'USD') return '$' + Number(amount).toFixed(2);
+            return (currency || 'USD') + ' ' + Number(amount).toFixed(2);
+        }
+
+        /* ===== Toast ===== */
+        const toastEl = document.getElementById('toast');
+        function toast(msg) {
+            if (!msg) { toastEl.classList.remove('show'); toastEl.textContent = ''; return; }
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+        }
+
+        /* ===== Theme ===== */
+        function theme() {
+            const v = document.documentElement.getAttribute('data-theme');
+            return v === 'dark' ? 'dark' : v === 'light' ? 'light' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        }
+
+        /* ===== User ===== */
+        let me = null;
+
+        async function loadMe() {
+            try {
+                me = await rest('auth/user');
+                if (me && me.user) {
+                    const profile = await rest('profiles?username=eq.' + encodeURIComponent(me.user.email) + '&select=*,auth.users!inner(*)', { signal: AbortSignal.timeout(6000) });
+                    if (profile && profile.length) me = Object.assign({}, me, profile[0]);
+                }
+            } catch (e) {
+                me = null;
+            }
+        }
+
+        function isAdmin() { return !!(me && me.role === 'admin'); }
+        function isSeller() { return !!(me && (me.role === 'seller' || me.role === 'admin')); }
+        function isBuyer() { return !!(me && (me.role === 'buyer' || me.role === 'admin')); }
+
+        /* ===== Auth ===== */
+        function signInWith(email, pass) {
+            return fetch(SB_URL + '/auth/v1/token?grant_type=password&email=' + encodeURIComponent(email) + '&password=' + encodeURIComponent(pass), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', apikey: SB_KEY }
+            }).then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); return j });
+        }
+
+        function signUp(email, pass) {
+            return fetch(SB_URL + '/auth/v1/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', apikey: SB_KEY },
+                body: JSON.stringify({ email, password: pass })
+            }).then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); return j });
+        }
+
+        function signOut() {
+            return fetch(SB_URL + '/auth/v1/logout', {
+                method: 'POST',
+                headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
+            }).then(r => r.json()).catch(() => ({}));
+        }
+
+        /* ===== Main pages ===== */
+        function buildHome() {
+            const h = document.getElementById('phtml');
+            const now = new Date();
+            const date = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            h.innerHTML = `
+                <div class="brand">
+                    <h1>Buy and sell across Zimbabwe</h1>
+                    <p>Safe local deals. Real people. Fast responses.</p>
+                    <div class="sri">
+                        <a href="#/marketplace" data-active="true"><span>L</span>Browse listings</a>
+                        <a href="#/sell" data-active="false"><span>S</span>Start selling</a>
+                        <a href="#/help" data-active="false"><span>?</span>Help &amp; contact</a>
+                    </div>
+                    <div class="c">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z"/></svg>
+                        ${date}
+                    </div>
+                </div>
+                <div class="stat">
+                    <div class="v"><b>$3.4k</b><small>traded this month</small></div>
+                    <div class="v"><b>248</b><small>active listings</small></div>
+                    <div class="v"><b>1.2k</b><small>trusted buyers &amp; sellers</small></div>
+                </div>
+                <div class="empty" style="background:#fff;border:1px solid var(--bd);border-radius:12px;padding:24px;text-align:center">
+                    <b>New to BusinessLink?</b><br>Create a free account and start buying or selling today.
+                </div>
+            `;
+        }
+
+        function buildMarketplace() {
+            const h = document.getElementById('phtml');
+            h.innerHTML = ''
+                + '<div class="card">'
+                + '<div class="h"><b>Marketplace</b><small id="mcount">loading…</small><div class="sr" id="mcat"></div><button class="st" id="mbuynow">Buy now</button></div>'
+                + '<div class="grid2" id="mlist"></div>'
+                + '</div>';
+
+            const cats = ['all', 'phones', 'laptops', 'cars', 'jobs', 'farm', 'clothes'];
+            const mcat = $('#mcat');
+            cats.forEach(c => {
+                const a = document.createElement('button');
+                a.textContent = c.charAt(0).toUpperCase() + c.slice(1);
+                a.type = 'button';
+                a.dataset.cat = c;
+                if (c === 'all') { a.classList.add('on'); a.setAttribute('aria-pressed', 'true'); }
+                a.addEventListener('click', () => {
+                    mcat.querySelectorAll('button').forEach(b => { b.classList.remove('on'); b.removeAttribute('aria-pressed'); });
+                    a.classList.add('on'); a.setAttribute('aria-pressed', 'true');
+                    cat = a.dataset.cat;
+                    loadList();
+                });
+                mcat.appendChild(a);
+            });
+
+            let cat = 'all';
+            function loadList() {
+                const list = $('#mlist');
+                list.innerHTML = '<div class="empty">Loading listings…</div>';
+                $('#mcount').textContent = 'loading…';
+                list.innerHTML = '';
+                rpc('listings_by_category', { category: cat })
+                    .then(j => {
+                        if (!j || !j.length) {
+                            list.innerHTML = '<div class="empty"><b>No listings yet.</b>Be the first to list something.</div>';
+                            $('#mcount').textContent = '0 listings';
+                            return;
+                        }
+                        $('#mcount').textContent = j.length + ' listing' + (j.length > 1 ? 's' : '');
+                        j.forEach(r => addListingCard(list, r));
+                    })
+                    .catch(() => {
+                        list.innerHTML = '<div class="empty">Could not load listings. Check your connection and try again.</div>';
+                        $('#mcount').textContent = '—';
+                    });
+            }
+
+            function addListingCard(list, r) {
+                const a = document.createElement('a');
+                a.href = '#/contact?id=' + encodeURIComponent(r.id);
+                a.className = 'it';
+                const disp = r.images && r.images.length ? r.images[0].url : '';
+                const imgEl = document.createElement('div');
+                imgEl.className = 'img';
+                if (disp) {
+                    const i = imgTag(disp, 260, 150, '');
+                    i.onerror = function() { this.style.display = 'none'; imgEl.innerHTML = 'No image'; };
+                    imgEl.appendChild(i);
+                } else {
+                    imgEl.innerHTML = 'No image';
+                }
+                const bd = document.createElement('div');
+                bd.className = 'bd';
+                const nm = document.createElement('div');
+                nm.className = 'nm';
+                nm.textContent = (r.title || 'Listing');
+                bd.appendChild(nm);
+                const pr = document.createElement('div');
+                pr.className = 'pr';
+                pr.textContent = price(r.price || 0);
+                bd.appendChild(pr);
+                const sm = document.createElement('small');
+                const who = r.seller_name || 'Seller';
+                sm.textContent = who + ' · ' + (r.category || 'general');
+                bd.appendChild(sm);
+                a.appendChild(imgEl);
+                a.appendChild(bd);
+                const bottom = document.createElement('div');
+                bottom.className = 'bottom';
+                const b = btn('View', null, null, 'button');
+                b.addEventListener('click', e => { e.preventDefault(); window.location.hash = '#/contact?id=' + encodeURIComponent(r.id); });
+                bottom.appendChild(b);
+                if (isAdmin()) {
+                    const del = btn('Remove', 'd_' + r.id, 'del', 'button', 'Remove listing');
+                    del.addEventListener('click', e => {
+                        e.preventDefault();
+                        if (!confirm('Remove this listing?')) return;
+                        rpc('admin_delete_listing', { id: r.id })
+                            .then(() => { toast('Listing removed'); loadList(); })
+                            .catch(() => toast('Could not remove listing'));
+                    });
+                    bottom.appendChild(del);
+                }
+                a.appendChild(bottom);
+                list.appendChild(a);
+            }
+
+            loadList();
+
+            $('#mbuynow').addEventListener('click', () => {
+                if (me && me.role) {
+                    window.location.hash = '#/marketplace';
+                } else {
+                    window.location.hash = '#/account';
+                }
+            });
+        }
+
+        function buildSell() {
+            const h = document.getElementById('phtml');
+            h.innerHTML = `
+                <div class="card">
+                    <div class="h"><b>Sell</b><small>List a product</small></div>
+                    <div class="body">
+                        <form id="sellform">
+                            <div style="margin-bottom:10px">
+                                <label for="s-title">Title</label>
+                                <input id="s-title" type="text" required maxlength="120" style="width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;margin-top:4px">
+                            </div>
+                            <div style="margin-bottom:10px">
+                                <label for="s-desc">Description</label>
+                                <textarea id="s-desc" required maxlength="2000" style="width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;margin-top:4px;min-height:100px"></textarea>
+                            </div>
+                            <div style="margin-bottom:10px">
+                                <label for="s-price">Price (USD)</label>
+                                <input id="s-price" type="number" min="0" step="0.01" required style="width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;margin-top:4px">
+                            </div>
+                            <div style="margin-bottom:10px">
+                                <label for="s-category">Category</label>
+                                <select id="s-category" required style="width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;margin-top:4px">
+                                    <option value="">Select…</option>
+                                    <option>phones</option>
+                                    <option>laptops</option>
+                                    <option>cars</option>
+                                    <option>jobs</option>
+                                    <option>farm</option>
+                                    <option>clothes</option>
+                                    <option>other</option>
+                                </select>
+                            </div>
+                            <div style="margin-bottom:10px">
+                                <label for="s-images">Photos (optional)</label>
+                                <input id="s-images" type="file" multiple accept="image/*" style="margin-top:4px">
+                            </div>
+                            <button type="submit" style="padding:10px 16px;background:var(--ac);color:#fff;border-radius:8px;font-weight:600;border:0;cursor:pointer">List item</button>
+                            <small id="s-msg" style="display:block;margin-top:6px;color:var(--mid)"></small>
+                        </form>
+                    </div>
+                </div>
+            `;
+            $('#sellform').addEventListener('submit', async e => {
+                e.preventDefault();
+                const title = $('#s-title').value.trim();
+                const desc = $('#s-desc').value.trim();
+                const price = parseFloat($('#s-price').value);
+                const category = $('#s-category').value;
+                const files = $('#s-images').files;
+                if (!title || !desc || !price || !category) {
+                    $('#s-msg').textContent = 'Please fill in all required fields.';
+                    return;
+                }
+                $('#s-msg').textContent = 'Publishing…';
+                try {
+                    const p = { title, description: desc, price, category, seller_id: me.id, seller_name: me.username || me.email };
+                    const r = await rpc('create_listing', p);
+                    if (r.error) throw new Error(r.error);
+                    $('#s-msg').textContent = 'Listed. You can view it in Marketplace.';
+                    $('#s-title').value = '';
+                    $('#s-desc').value = '';
+                    $('#s-price').value = '';
+                    $('#s-category').value = '';
+                    $('#s-images').value = '';
+                    toast('Listing published');
+                } catch (err) {
+                    $('#s-msg').textContent = err.message || 'Could not publish listing.';
+                }
+            });
+        }
+
+        function buildContact() {
+            const h = document.getElementById('phtml');
+            const id = new URLSearchParams(window.location.hash.split('?')[1] || '').get('id') || '';
+            h.innerHTML = `
+                <div class="card">
+                    <div class="h"><b>Contact</b><small>Message a seller</small></div>
+                    <div class="body">
+                        <div id="contact-render"></div>
+                        <form id="contactform" style="margin-top:12px">
+                            <div style="margin-bottom:10px">
+                                <label for="c-email">Your email</label>
+                                <input id="c-email" type="email" required style="width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;margin-top:4px">
+                            </div>
+                            <div style="margin-bottom:10px">
+                                <label for="c-msg">Message</label>
+                                <textarea id="c-msg" required maxlength="2000" style="width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;margin-top:4px;min-height:100px"></textarea>
+                            </div>
+                            <button type="submit" style="padding:10px 16px;background:var(--ac);color:#fff;border-radius:8px;font-weight:600;border:0;cursor:pointer">Send message</button>
+                            <small id="c-msg-display" style="display:block;margin-top:6px;color:var(--mid)"></small>
+                        </form>
+                    </div>
+                </div>
+            `;
+            renderContact(id);
+            $('#contactform').addEventListener('submit', async e => {
+                e.preventDefault();
+                const email = $('#c-email').value.trim();
+                const msg = $('#c-msg').value.trim();
+                if (!email || !msg) { $('#c-msg-display').textContent = 'Please fill in all fields.'; return; }
+                $('#c-msg-display').textContent = 'Sending…';
+                try {
+                    const r = await rpc('send_contact', { to_email: id ? undefined : email, message: msg, listing_id: id || null });
+                    if (r.error) throw new Error(r.error);
+                    $('#c-msg-display').textContent = 'Message sent. The seller will reply by email.';
+                    $('#c-msg').value = '';
+                } catch (err) {
+                    $('#c-msg-display').textContent = err.message || 'Could not send message.';
+                }
+            });
+        }
+
+        function renderContact(id) {
+            const el = $('#contact-render');
+            if (!id) {
+                el.innerHTML = '<div class="empty"><b>Choose a listing</b> to contact the seller. Browse Marketplace and tap a listing, or paste a listing ID below.</div>';
+                return;
+            }
+            rpc('get_listing', { id })
+                .then(j => {
+                    if (!j || !j.id) { el.innerHTML = '<div class="empty">Listing not found.</div>'; return; }
+                    const who = j.seller_name || 'Seller';
+                    el.innerHTML = `
+                        <div class="o" style="margin-bottom:12px">
+                            <div class="nm"><b>${nm(j.title || 'Listing')}</b><small>${who} · ${price(j.price || 0)}</small></div>
+                        </div>
+                        <div class="empty" style="padding:16px 0">Message ${who} about this listing. They will reply by email.</div>
+                    `;
+                })
+                .catch(() => { el.innerHTML = '<div class="empty">Could not load listing.</div>'; });
+        }
+
+        function buildHelp() {
+            const h = document.getElementById('phtml');
+            h.innerHTML = `
+                <div class="card">
+                    <div class="h"><b>Help &amp; contact</b><small>Get help</small></div>
+                    <div class="body">
+                        <p style="margin:0 0 12px;color:var(--tx)">BusinessLink helps you buy and sell safely across Zimbabwe. If you need help, use the contact options below.</p>
+                        <div class="mbe" style="margin-bottom:14px;text-decoration:none">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6h-2.5l-1.3-1.3A9 9 0 0 0 5.2 2.7L4 4.1v10.7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6zM11 11h2v2h-2z"/></svg>
+                            Need help? Message us inside the app, or use the contact form.
+                            <small>we reply within 24 hours</small>
+                        </div>
+                        <div class="mbe" style="margin-bottom:14px">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6h-2.5l-1.3-1.3A9 9 0 0 0 5.2 2.7L4 4.1v10.7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6zM11 11h2v2h-2z"/></svg>
+                            Seller? List items in Marketplace and manage orders from your account.
+                            <small>free to list</small>
+                        </div>
+                        <div style="background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin-bottom:14px">
+                            <b style="color:var(--tx)">Contact numbers</b>
+                            <div style="margin-top:6px;color:var(--tx);font-size:15px">
+                                <div>Call or WhatsApp: <b>078 533 5398</b></div>
+                                <div>Email: <b>helpme@businesslink.co.zw</b></div>
+                                <div style="margin-top:6px;color:var(--mid);font-size:13px">Available Monday to Saturday, 8:00 to 18:00.</div>
+                            </div>
+                        </div>
+                        <div style="font-size:13px;color:var(--mid)">For emergencies, please call the number above. For general questions, use the app.</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* ===== Account ===== */
+        function buildAccount() {
+            $('#phtml').innerHTML = '<div class="empty" id="acct-empty">Loading your account…</div>';
+            loadMe().then(() => {
+                const el = $('#acct-empty');
+                if (!me) {
+                    el.innerHTML = `
+                        <div class="card" style="max-width:420px;margin:0 auto">
+                            <div class="h"><b>Account</b><small>sign in or create one</small></div>
+                            <div class="body">
+                                <form id="acct-form">
+                                    <div style="margin-bottom:10px">
+                                        <label for="a-email">Email</label>
+                                        <input id="a-email" type="email" required style="width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;margin-top:4px">
+                                    </div>
+                                    <div style="margin-bottom:10px">
+                                        <label for="a-pass">Password</label>
+                                        <input id="a-pass" type="password" required style="width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;margin-top:4px">
+                                    </div>
+                                    <div style="margin-bottom:6px">
+                                        <button type="button" id="a-signin" style="padding:10px 16px;background:var(--ac);color:#fff;border-radius:8px;font-weight:600;border:0;cursor:pointer">Sign in</button>
+                                        <button type="button" id="a-signup" style="padding:10px 16px;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:8px;font-weight:600;cursor:pointer;margin-left:8px">Create account</button>
+                                    </div>
+                                    <small id="a-msg" style="display:block;margin-top:6px;color:var(--mid)"></small>
+                                </form>
+                            </div>
+                        </div>
+                    `;
+                    $('#a-signin').addEventListener('click', () => signIn($('#a-email').value, $('#a-pass').value).then(() => { toast('Signed in'); buildAccount(); }).catch(e => { $('#a-msg').textContent = e.message; }));
+                    $('#a-signup').addEventListener('click', () => signUp($('#a-email').value, $('#a-pass').value).then(() => { toast('Check your email to confirm'); buildAccount(); }).catch(e => { $('#a-msg').textContent = e.message; }));
+                    return;
+                }
+                const r = me.role || 'buyer';
+                const nm = me.username || me.email;
+                el.innerHTML = `
+                    <div class="card" style="max-width:560px">
+                        <div class="h"><b>Account</b><small>${nm}</small></div>
+                        <div class="body">
+                            <div class="row"><div class="nm"><b>${nm}</b><small>${me.email || '…'}</small></div><span class="meta role ${r}">${r}</span></div>
+                            ${isAdmin() ? '<div class="row"><div class="nm"><b>Admin access</b></div><span class="meta role admin">admin</span></div>' : ''}
+                            <div style="margin-top:14px">
+                                <button id="acct-signout" style="padding:10px 16px;background:#dc2626;color:#fff;border-radius:8px;font-weight:600;border:0;cursor:pointer">Sign out</button>
+                            </div>
+                            <small id="acct-msg" style="display:block;margin-top:8px;color:var(--mid)"></small>
+                        </div>
+                    </div>
+                `;
+                $('#acct-signout').addEventListener('click', () => {
+                    signOut().then(() => { me = null; toast('Signed out'); buildAccount(); });
+                });
+            });
+        }
+
+        async function signIn(email, pass) {
+            const j = await signInWith(email, pass);
+            if (j.access_token) {
+                document.cookie = 'sb_auth=' + j.access_token + '; path=/; max-age=31536000';
+                me = { user: { email }, role: me && me.role ? me.role : 'buyer' };
+                loadMe();
+            }
+        }
+
+        async function signUp(email, pass) {
+            const j = await signUp(email, pass);
+            if (j) {
+                me = { user: { email }, role: 'buyer' };
+                loadMe();
+            }
+        }
+
+        /* ===== Admin ===== */
+        function buildAdmin() {
+            const h = document.getElementById('phtml');
+            h.innerHTML = ''
+                + '<div class="admin">'
+                + '<div class="toast" id="admin-toast" role="status" aria-live="polite"></div>'
+                + '<h1>Admin</h1>'
+                + '<p class="sub">Manage users, listings, orders and chats.</p>'
+                + '<div class="tabs" id="tabs">'
+                + '  <button type="button" data-tab="overview" aria-selected="true">Overview</button>'
+                + '  <button type="button" data-tab="users" aria-selected="false">Users</button>'
+                + '  <button type="button" data-tab="stores" aria-selected="false">Stores</button>'
+                + '  <button type="button" data-tab="listings" aria-selected="false">Listings</button>'
+                + '  <button type="button" data-tab="orders" aria-selected="false">Orders</button>'
+                + '  <button type="button" data-tab="chats" aria-selected="false">Chats</button>'
+                + '  <button type="button" data-tab="buyer-plus" aria-selected="false">Buyer Plus</button>'
+                + '</div>'
+                + '<div class="tab-pages">'
+                + '  <div class="page active" id="tab-overview"></div>'
+                + '  <div class="page" id="tab-users"></div>'
+                + '  <div class="page" id="tab-stores"></div>'
+                + '  <div class="page" id="tab-listings"></div>'
+                + '  <div class="page" id="tab-orders"></div>'
+                + '  <div class="page" id="tab-chats"></div>'
+                + '  <div class="page" id="tab-buyer-plus"></div>'
+                + '</div>'
+                + '<footer>BusinessLink admin · local-only dashboard.</footer>'
+                + '</div>';
+
+            $('#tabs').addEventListener('click', e => {
+                const b = e.target.closest('button[data-tab]');
+                if (!b) return;
+                const name = b.dataset.tab;
+                $('#tabs').querySelectorAll('button').forEach(x => { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+                $('#tabs').querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                const p = $('#tab-' + name);
+                if (p) p.classList.add('active');
+                if (name === 'overview') buildOverview();
+                if (name === 'users') buildUsers();
+                if (name === 'stores') buildStores();
+                if (name === 'listings') buildListingsAdmin();
+                if (name === 'orders') buildOrders();
+                if (name === 'chats') buildChats();
+                if (name === 'buyer-plus') buildBuyerPlus();
+            });
+
+            buildOverview();
+            loadAdminToast();
+        }
+
+        function loadAdminToast() {
+            const t = $('#admin-toast');
+            if (!t) return;
+            window.__adminToast = msg => {
+                if (!msg) { t.classList.remove('show'); t.textContent = ''; return; }
+                t.textContent = msg;
+                t.classList.add('show');
+                setTimeout(() => { if (t.textContent === msg) { t.classList.remove('show'); t.textContent = ''; } }, 3200);
+            };
+        }
+
+        function adminToast(msg) { if (window.__adminToast) window.__adminToast(msg); }
+
+        function buildOverview() {
+            const el = $('#tab-overview');
+            el.innerHTML = '<div class="empty">Loading overview…</div>';
+            rpc('admin_dashboard')
+                .then(j => {
+                    if (!j) { el.innerHTML = '<div class="empty">Not available.</div>'; return; }
+                    const total = j.total || 0;
+                    const active = j.active_listings || 0;
+                    const orders = j.orders || 0;
+                    const users = j.users || 0;
+                    const revenue = (j.revenue || 0);
+                    const pending = (j.pending || 0);
+                    const completed = (j.completed || 0);
+                    const sales = (j.sales || 0);
+                    const el2 = document.createElement('div');
+                    el2.className = 'stat';
+                    el2.innerHTML = `
+                        <div class="v"><b>${total}</b><small>total listings</small></div>
+                        <div class="v"><b>${active}</b><small>active listings</small></div>
+                        <div class="v"><b>${users}</b><small>users</small></div>
+                        <div class="v"><b>${orders}</b><small>orders</small></div>
+                        <div class="v"><b>$${revenue.toFixed(2)}</b><small>revenue</small></div>
+                    `;
+                    const pb = document.createElement('div');
+                    pb.className = 'pb';
+                    pb.innerHTML = `<b>Orders</b><span><small>${pending} pending · ${completed} completed · ${sales} sales</small></span>
+                        <button type="button" id="admin-orders-jump">Go to orders</button>`;
+                    el.innerHTML = '';
+                    el.appendChild(el2);
+                    el.appendChild(pb);
+                    const chart = document.createElement('div');
+                    chart.className = 'chart';
+                    const max = Math.max(1, completed, sales, pending);
+                    const items = [
+                        { l: completed, c: 'c0', t: 'Completed' },
+                        { l: sales, c: 'c1', t: 'Sales' },
+                        { l: pending, c: 'c2', t: 'Pending' }
+                    ];
+                    items.forEach(it => {
+                        const bar = document.createElement('div');
+                        bar.className = 'bar ' + it.c;
+                        const pct = Math.max(4, Math.round(150 * it.l / max));
+                        bar.style.height = pct + 'px';
+                        bar.innerHTML = `<span class="val">${it.l}</span><span class="lbl">${it.t}</span>`;
+                        chart.appendChild(bar);
+                    });
+                    el.appendChild(chart);
+                    const leg = document.createElement('div');
+                    leg.className = 'legend';
+                    leg.innerHTML = '<span><i class="c0"></i>Completed</span><span><i class="c1"></i>Sales</span><span><i class="c2"></i>Pending</span>';
+                    el.appendChild(leg);
+                    const bm = document.createElement('div');
+                    bm.className = 'hint';
+                    bm.innerHTML = 'Use the tabs above to view users, stores, listings, orders, chats and Buyer Plus. Changes save directly to the database.';
+                    el.appendChild(bm);
+                    const go = $('#admin-orders-jump');
+                    if (go) go.addEventListener('click', () => {
+                        const tb = $('#tabs');
+                        const b = tb.querySelector('button[data-tab="orders"]');
+                        if (b) { b.click(); }
+                    });
+                })
+                .catch(() => { el.innerHTML = '<div class="empty">Could not load overview.</div>'; });
+        }
+
+        function buildUsers() {
+            const el = $('#tab-users');
+            el.innerHTML = '<div class="empty">Loading users…</div>';
+            rpc('admin_users')
+                .then(j => {
+                    if (!j || !j.length) { el.innerHTML = '<div class="empty">No users.</div>'; return; }
+                    const grid = document.createElement('div');
+                    grid.className = 'grid';
+                    j.forEach(u => {
+                        const item = document.createElement('div');
+                        item.className = 'item';
+                        const nm = document.createElement('div');
+                        nm.className = 'nm';
+                        nm.innerHTML = `<b>${u.username || u.email || '…'}</b><small>${u.email || '…'} · ${u.role || 'buyer'}</small>`;
+                        item.appendChild(nm);
+                        const role = document.createElement('select');
+                        role.className = 'meta role';
+                        role.style.padding = '6px 10px';
+                        role.style.borderRadius = '8px';
+                        role.style.border = '1px solid var(--bd)';
+                        role.style.background = '#fff';
+                        role.style.fontSize = '13px';
+                        role.style.width = 'auto';
+                        role.style.marginTop = '6px';
+                        ['buyer', 'seller', 'admin'].forEach(r => {
+                            const o = document.createElement('option');
+                            o.value = r;
+                            o.textContent = r;
+                            if (u.role === r) o.selected = true;
+                            role.appendChild(o);
+                        });
+                        role.addEventListener('change', async () => {
+                            try {
+                                await rpc('admin_set_role', { email: u.email, role: role.value });
+                                adminToast('Role updated');
+                                buildUsers();
+                            } catch (e) {
+                                adminToast('Could not update role');
+                            }
+                        });
+                        item.appendChild(role);
+                        if (isAdmin()) {
+                            const rm = document.createElement('button');
+                            rm.textContent = 'Remove';
+                            rm.className = 'btn';
+                            rm.style.background = '#dc2626';
+                            rm.addEventListener('click', async () => {
+                                if (!confirm('Remove this user?')) return;
+                                try {
+                                    await rpc('admin_delete_user', { email: u.email });
+                                    adminToast('User removed');
+                                    buildUsers();
+                                } catch (e) {
+                                    adminToast('Could not remove user');
+                                }
+                            });
+                            item.appendChild(rm);
+                        }
+                        grid.appendChild(item);
+                    });
+                    el.innerHTML = '';
+                    el.appendChild(grid);
+                })
+                .catch(() => { el.innerHTML = '<div class="empty">Could not load users.</div>'; });
+        }
+
+        function buildStores() {
+            const el = $('#tab-stores');
+            el.innerHTML = '<div class="empty">Loading stores…</div>';
+            rpc('admin_stores')
+                .then(j => {
+                    if (!j || !j.length) { el.innerHTML = '<div class="empty">No stores.</div>'; return; }
+                    const grid = document.createElement('div');
+                    grid.className = 'grid';
+                    j.forEach(s => {
+                        const item = document.createElement('div');
+                        item.className = 'item';
+                        const nm = document.createElement('div');
+                        nm.className = 'nm';
+                        nm.innerHTML = `<b>${s.name || 'Store'}</b><small>${s.seller_id ? 'seller id: ' + s.seller_id : '…'}</small>`;
+                        item.appendChild(nm);
+                        if (s.active) {
+                            const m = document.createElement('span');
+                            m.className = 'meta';
+                            m.textContent = 'active';
+                            item.appendChild(m);
+                        }
+                        grid.appendChild(item);
+                    });
+                    el.innerHTML = '';
+                    el.appendChild(grid);
+                })
+                .catch(() => { el.innerHTML = '<div class="empty">Could not load stores.</div>'; });
+        }
+
+        function buildListingsAdmin() {
+            const el = $('#tab-listings');
+            el.innerHTML = '<div class="empty">Loading listings…</div>';
+            rpc('admin_listings')
+                .then(j => {
+                    if (!j || !j.length) { el.innerHTML = '<div class="empty">No listings.</div>'; return; }
+                    const grid = document.createElement('div');
+                    grid.className = 'grid';
+                    j.forEach(l => {
+                        const item = document.createElement('div');
+                        item.className = 'item';
+                        const nm = document.createElement('div');
+                        nm.className = 'nm';
+                        nm.innerHTML = `<b>${l.title || 'Listing'}</b><small>${l.category || ''} · ${price(l.price || 0)}</small>`;
+                        item.appendChild(nm);
+                        if (l.active) {
+                            const m = document.createElement('span');
+                            m.className = 'meta';
+                            m.textContent = 'active';
+                            item.appendChild(m);
+                        }
+                        if (l.seller_id) {
+                            const idc = document.createElement('small');
+                            idc.style.color = 'var(--mid)';
+                            idc.textContent = 'seller id: ' + l.seller_id;
+                            item.appendChild(idc);
+                        }
+                        const rm = document.createElement('button');
+                        rm.textContent = 'Remove';
+                        rm.className = 'btn';
+                        rm.addEventListener('click', async () => {
+                            if (!confirm('Remove this listing?')) return;
+                            try {
+                                await rpc('admin_delete_listing', { id: l.id });
+                                adminToast('Listing removed');
+                                buildListingsAdmin();
+                            } catch (e) {
+                                adminToast('Could not remove listing');
+                            }
+                        });
+                        item.appendChild(rm);
+                        grid.appendChild(item);
+                    });
+                    el.innerHTML = '';
+                    el.appendChild(grid);
+                })
+                .catch(() => { el.innerHTML = '<div class="empty">Could not load listings.</div>'; });
+        }
+
+        function buildOrders() {
+            const el = $('#tab-orders');
+            el.innerHTML = '<div class="empty">Loading orders…</div>';
+            rpc('admin_orders')
+                .then(j => {
+                    if (!j || !j.length) { el.innerHTML = '<div class="empty">No orders.</div>'; return; }
+                    const lst = document.createElement('div');
+                    lst.style.maxHeight = '400px';
+                    lst.style.overflowY = 'auto';
+                    lst.style.border = '1px solid var(--bd)';
+                    lst.style.borderRadius = '10px';
+                    j.forEach(o => {
+                        const row = document.createElement('div');
+                        row.className = 'row';
+                        row.style.borderBottom = '1px solid var(--bd)';
+                        const nm = document.createElement('div');
+                        nm.className = 'nm';
+                        const id = o.id || '';
+                        const sid = o.seller_id || '';
+                        const bid = o.buyer_id || '';
+                        nm.innerHTML = `<b>Order ${id}</b><small>${sid ? 'seller: ' + sid : ''} · ${bid ? 'buyer: ' + bid : ''}</small>`;
+                        row.appendChild(nm);
+                        const st = document.createElement('select');
+                        st.style.padding = '6px 10px';
+                        st.style.borderRadius = '8px';
+                        st.style.border = '1px solid var(--bd)';
+                        st.style.background = '#fff';
+                        st.style.fontSize = '13px';
+                        ['pending', 'paid', 'done'].forEach(s => {
+                            const opt = document.createElement('option');
+                            opt.value = s;
+                            opt.textContent = s;
+                            if (o.status === s) opt.selected = true;
+                            st.appendChild(opt);
+                        });
+                        st.addEventListener('change', async () => {
+                            try {
+                                if (st.value === 'paid') {
+                                    await rpc('admin_set_order_paid', { order_id: id });
+                                    adminToast('Order marked paid');
+                                } else {
+                                    await rpc('admin_set_order_status', { order_id: id, status: st.value });
+                                    adminToast('Order status updated');
+                                }
+                                buildOrders();
+                            } catch (e) {
+                                adminToast('Could not update order');
+                            }
+                        });
+                        row.appendChild(st);
+                        const del = document.createElement('button');
+                        del.textContent = 'Remove order';
+                        del.style.background = '#dc2626';
+                        del.style.border = '0';
+                        del.style.color = '#fff';
+                        del.style.padding = '6px 12px';
+                        del.style.borderRadius = '8px';
+                        del.style.cursor = 'pointer';
+                        del.style.fontSize = '13px';
+                        del.addEventListener('click', async () => {
+                            if (!confirm('Remove this order?')) return;
+                            try {
+                                await rpc('admin_delete_order', { order_id: id });
+                                adminToast('Order removed');
+                                buildOrders();
+                            } catch (e) {
+                                adminToast('Could not remove order');
+                            }
+                        });
+                        row.appendChild(del);
+                        lst.appendChild(row);
+                    });
+                    el.innerHTML = '';
+                    el.appendChild(lst);
+                })
+                .catch(() => { el.innerHTML = '<div class="empty">Could not load orders.</div>'; });
+        }
+
+        function buildChats() {
+            const el = $('#tab-chats');
+            el.innerHTML = '<div class="empty">Loading chats…</div>';
+            rpc('admin_chats')
+                .then(j => {
+                    if (!j || !j.length) { el.innerHTML = '<div class="empty">No chats yet.</div>'; return; }
+                    const lst = document.createElement('div');
+                    lst.style.maxHeight = '400px';
+                    lst.style.overflowY = 'auto';
+                    lst.style.border = '1px solid var(--bd)';
+                    lst.style.borderRadius = '10px';
+                    j.forEach(c => {
+                        const row = document.createElement('div');
+                        row.className = 'row';
+                        const nm = document.createElement('div');
+                        nm.className = 'nm';
+                        const cid = c.id || '';
+                        const uid = c.user_id || '';
+                        const msgs = (c.messages_count || 0);
+                        nm.innerHTML = `<b>Chat ${cid}</b><small>user: ${uid ? uid : '…'} · ${msgs} message${msgs !== 1 ? 's' : ''}</small>`;
+                        row.appendChild(nm);
+                        const del = document.createElement('button');
+                        del.textContent = 'Delete chat';
+                        del.style.background = '#dc2626';
+                        del.style.border = '0';
+                        del.style.color = '#fff';
+                        del.style.padding = '6px 12px';
+                        del.style.borderRadius = '8px';
+                        del.style.cursor = 'pointer';
+                        del.style.fontSize = '13px';
+                        del.addEventListener('click', async () => {
+                            if (!confirm('Delete this chat?')) return;
+                            try {
+                                await rpc('admin_delete_chat', { chat_id: cid });
+                                adminToast('Chat deleted');
+                                buildChats();
+                            } catch (e) {
+                                adminToast('Could not delete chat');
+                            }
+                        });
+                        row.appendChild(del);
+                        lst.appendChild(row);
+                    });
+                    el.innerHTML = '';
+                    el.appendChild(lst);
+                })
+                .catch(() => { el.innerHTML = '<div class="empty">Could not load chats.</div>'; });
+        }
+
+        function buildBuyerPlus() {
+            const el = $('#tab-buyer-plus');
+            el.innerHTML = '<div class="empty">Loading Buyer Plus…</div>';
+            rpc('admin_buyer_plus')
+                .then(j => {
+                    if (!j || !j.length) { el.innerHTML = '<div class="empty">No Buyer Plus users.</div>'; return; }
+                    const lst = document.createElement('div');
+                    lst.style.maxHeight = '400px';
+                    lst.style.overflowY = 'auto';
+                    lst.style.border = '1px solid var(--bd)';
+                    lst.style.borderRadius = '10px';
+                    j.forEach(u => {
+                        const row = document.createElement('div');
+                        row.className = 'row';
+                        const nm = document.createElement('div');
+                        nm.className = 'nm';
+                        const uid = u.id || '';
+                        const email = u.email || '';
+                        const opted = u.buyer_plus ? 'yes' : 'no';
+                        nm.innerHTML = `<b>Buyer Plus</b><small>${email ? email : '…'} · opted: ${opted}</small>`;
+                        row.appendChild(nm);
+                        const del = document.createElement('button');
+                        del.textContent = 'Remove Buyer Plus';
+                        del.style.background = '#dc2626';
+                        del.style.border = '0';
+                        del.style.color = '#fff';
+                        del.style.padding = '6px 12px';
+                        del.style.borderRadius = '8px';
+                        del.style.cursor = 'pointer';
+                        del.style.fontSize = '13px';
+                        del.addEventListener('click', async () => {
+                            if (!confirm('Remove Buyer Plus for this user?')) return;
+                            try {
+                                await rpc('admin_set_buyer_plus', { email: email, buyer_plus: false });
+                                adminToast('Buyer Plus removed');
+                                buildBuyerPlus();
+                            } catch (e) {
+                                adminToast('Could not remove Buyer Plus');
+                            }
+                        });
+                        row.appendChild(del);
+                        lst.appendChild(row);
+                    });
+                    el.innerHTML = '';
+                    el.appendChild(lst);
+                })
+                .catch(() => { el.innerHTML = '<div class="empty">Could not load Buyer Plus.</div>'; });
+        }
+
+        /* ===== Chat widget ===== */
+        (function() {
+            const panel = $('#ai');
+            const fab = $('#fab');
+            const msgs = $('#ai-msgs');
+            const inp = $('#ai-inp');
+            const send = $('#ai-send');
+            const form = inp.closest('.row') ? inp.closest('.row').parentElement : null;
+            const quick = $('#ai-q');
+
+            const greet = 'Hello! I\'m the BusinessLink helper. Ask me anything about this site. You can write in English or Shona.';
+            panel.hidden = true;
+
+            let gen = 1;
+            const add = (who, text) => {
+                const m = document.createElement('div');
+                m.className = 'ai-m ' + (who === 'bot' ? 'bot' : 'user');
+                const io = document.createElement('div');
+                io.className = 'io';
+                io.innerHTML = text || '';
+                m.appendChild(io);
+                if (who === 'user') {
+                    const ic = document.createElement('span');
+                    ic.className = 'ico';
+                    ic.textContent = 'U';
+                    m.appendChild(ic);
+                } else {
+                    const ic = document.createElement('span');
+                    ic.className = 'ico';
+                    ic.textContent = 'B';
+                    m.appendChild(ic);
+                }
+                if (who === 'user') {
+                    const b = document.createElement('div');
+                    b.className = 'b';
+                    m.appendChild(b);
+                }
+                msgs.appendChild(m);
+                if (who === 'bot' && text) {
+                    m.appendChild(document.createElement('div')).className = 'b';
+                    const b2 = m.querySelector('.b');
+                    if (b2) b2.innerHTML = '<p>' + escapeHtml(text) + '</p>';
+                }
+                msgs.scrollTop = msgs.scrollHeight;
+                return m;
+            };
+
+            const escapeHtml = s => {
+                if (!s) return '';
+                return String(s)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            };
+
+            function open(v) {
+                panel.hidden = !v;
+                if (!panel.hidden) {
+                    inp.focus();
+                    panel.classList.add('open');
+                } else {
+                    panel.classList.remove('open');
+                }
+            }
+
+            const hist = [];
+            let welcomeShown = false;
+
+            function maybeWelcome() {
+                if (!welcomeShown && panel.hidden === false) {
+                    welcomeShown = true;
+                    add('bot', greet);
+                }
+            }
+
+            function resetChat() {
+                hist.length = 0;
+                msgs.innerHTML = '';
+                quick.hidden = false;
+                send.disabled = false;
+                inp.disabled = false;
+                inp.value = '';
+                gen++;
+                maybeWelcome();
+            }
+
+            fab.addEventListener('click', () => {
+                open(!panel.hidden);
+                if (!panel.hidden) {
+                    if (!welcomeShown) {
+                        welcomeShown = true;
+                        add('bot', greet);
+                    }
+                    inp.focus();
+                }
+            });
+
+            panel.querySelector('[data-ai=close]').addEventListener('click', () => open(false));
+
+            panel.querySelector('[data-ai=clear]').addEventListener('click', () => {
+                resetChat();
+                toast('Chat messages deleted');
+                inp.focus();
+            });
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !panel.hidden) open(false);
+            });
+
+            quick.addEventListener('click', e => {
+                const b = e.target.closest('[data-ai-q]');
+                if (!b) return;
+                inp.value = b.dataset.aiQ;
+                form.requestSubmit();
+            });
+
+            if (form) {
+                form.addEventListener('submit', async e => {
+                    e.preventDefault();
+                    const text = inp.value.trim();
+                    if (!text || send.disabled) return;
+                    inp.value = '';
+                    add('user', text);
+                    hist.push({ role: 'user', content: text });
+                    quick.hidden = true;
+                    send.disabled = true;
+                    inp.disabled = true;
+                    const wait = add('bot', '');
+                    const myGen = gen;
+                    wait.querySelector('.b').innerHTML = '<span class="ai-dots" aria-label="Thinking"><i></i><i></i><i></i></span>';
+                    let reply = '';
+                    let ok = false;
+                    try {
+                        const r = await fetch(AI_URL, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
+                            body: JSON.stringify({ messages: hist.slice(-10) })
+                        });
+                        const j = await r.json().catch(() => ({}));
+                        if (!r.ok) throw new Error(j.error || (r.status === 404 ? 'The helper is not switched on yet.' : 'The helper could not answer right now.'));
+                        reply = j.reply || '';
+                        if (!reply) throw new Error('The helper could not answer right now.');
+                        ok = true;
+                    } catch (x) {
+                        const m = (x && x.message) || '';
+                        reply = /Failed to fetch|NetworkError|Load failed/i.test(m)
+                            ? 'I could not reach the helper. Check your connection and try again.'
+                            : (m || 'The helper could not answer right now. Try again later.');
+                        if (/not switched on|not found|404/i.test(reply)) {
+                            reply = 'The helper is not switched on yet. Contact BusinessLink support: Call or WhatsApp 078 533 5398, WhatsApp 079 970 7782, Call 078 636 6005.';
+                        }
+                    }
+                    if (myGen !== gen) return;
+                    wait.remove();
+                    add('bot', reply);
+                    if (ok) hist.push({ role: 'assistant', content: reply });
+                    send.disabled = false;
+                    inp.disabled = false;
+                    inp.focus();
+                });
+            }
+
+            open(false);
+            maybeWelcome();
+        })();
+
+        /* ===== Hash router ===== */
+        function onHash() {
+            const h = window.location.hash;
+            let p = 'home';
+            if (h.indexOf('#/account') === 0) { p = 'account'; showPage('home'); buildAccount(); return; }
+            if (h.indexOf('#/admin') === 0) { p = 'admin'; showPage('admin'); return; }
+            if (h.indexOf('#/marketplace') === 0) p = 'marketplace';
+            if (h.indexOf('#/sell') === 0) p = 'sell';
+            if (h.indexOf('#/contact') === 0) p = 'contact';
+            if (h.indexOf('#/help') === 0) p = 'help';
+            if (h.indexOf('#/') === 0) {
+                const m = h.match(/^#\/(\w+)/);
+                if (m) p = m[1];
+            }
+            showPage(p);
+        }
+
+        window.addEventListener('hashchange', onHash);
+        window.addEventListener('load', () => {
+            onHash();
+            loadMe();
+        });
+
+        onHash();
+        </script>
+    </div>
+</body>
+</html>

@@ -5,11 +5,13 @@
 -- ===== tables =====
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  name text, phone text, address text,
+  name text, phone text, address text, username text,
   business_type text check (business_type in ('Retailer','Wholesaler','Supplier') or business_type is null),
   main_category text, town text, reg_number text, description text,
   profile_done boolean not null default false,
   role text not null default 'user' check (role in ('user','admin')),
+  buyer_plus_until timestamptz,
+  buyer_plus_requested boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -20,6 +22,12 @@ alter table public.profiles add column if not exists town text;
 alter table public.profiles add column if not exists reg_number text;
 alter table public.profiles add column if not exists description text;
 alter table public.profiles add column if not exists profile_done boolean not null default false;
+alter table public.profiles add column if not exists buyer_plus_until timestamptz;
+alter table public.profiles add column if not exists buyer_plus_requested boolean not null default false;
+alter table public.profiles add column if not exists username text;
+create unique index if not exists profiles_username_key on public.profiles (lower(username)) where username is not null;
+alter table public.profiles drop constraint if exists profiles_username_fmt;
+alter table public.profiles add constraint profiles_username_fmt check (username is null or username ~ '^[a-z0-9_.]{3,24}$');
 
 create table if not exists public.stores (
   id uuid primary key default gen_random_uuid(),
@@ -49,8 +57,10 @@ create table if not exists public.products (
   price numeric(12,2) not null check (price >= 0),
   sale_price numeric(12,2) check (sale_price >= 0),
   stock integer not null default 0 check (stock >= 0),
-  min_qty integer check (min_qty >= 1),
+  min_qty integer not null default 1 check (min_qty >= 1),
   wholesale_price numeric(12,2) check (wholesale_price >= 0),
+  price_currency text not null default 'USD' check (price_currency in ('USD','ZIG','BOTH')),
+  price_zig numeric(12,2) check (price_zig is null or price_zig >= 0),
   condition text not null default 'New' check (condition in ('New','Used','Refurbished')),
   fulfilment text not null default 'delivery' check (fulfilment in ('delivery','local')),
   images text[] not null default '{}' check (cardinality(images) <= 10),
@@ -60,6 +70,13 @@ create table if not exists public.products (
   created_at timestamptz not null default now()
 );
 alter table public.products add column if not exists unit text check (unit is null or char_length(unit) <= 24);
+alter table public.products add column if not exists price_currency text not null default 'USD' check (price_currency in ('USD','ZIG','BOTH'));
+alter table public.products add column if not exists price_zig numeric(12,2) check (price_zig is null or price_zig >= 0);
+update public.products set price_currency = 'USD' where price_currency is null;
+-- Minimum order quantity is required for every product. Old rows without it get 1.
+update public.products set min_qty = 1 where min_qty is null or min_qty < 1;
+alter table public.products alter column min_qty set default 1;
+alter table public.products alter column min_qty set not null;
 create index if not exists products_store_idx on public.products (store_id);
 create index if not exists products_status_idx on public.products (status, created_at desc);
 
@@ -157,9 +174,10 @@ grant execute on function public.in_thread(uuid) to authenticated;
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, name, phone, business_type)
+  insert into public.profiles (id, name, phone, business_type, username)
   values (new.id, coalesce(new.raw_user_meta_data->>'name', ''), coalesce(new.raw_user_meta_data->>'phone', ''),
-          nullif(new.raw_user_meta_data->>'business_type', ''))
+          nullif(nullif(new.raw_user_meta_data->>'business_type', 'None'), ''),
+          nullif(lower(new.raw_user_meta_data->>'username'), ''))
   on conflict (id) do nothing;
   return new;
 end $$;
@@ -169,11 +187,24 @@ create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 insert into public.profiles (id) select id from auth.users on conflict (id) do nothing;
 
+-- ===== username sign-in =====
+-- Look up the email for a username. Used with the password sign-in request.
+create or replace function public.email_for_username(p_username text) returns text
+language sql stable security definer set search_path = public as $$
+  select u.email::text from public.profiles p join auth.users u on u.id = p.id
+  where p.username = lower(trim(p_username)) limit 1
+$$;
+revoke all on function public.email_for_username(text) from public;
+grant execute on function public.email_for_username(text) to anon, authenticated;
+
 -- ===== guards: only admins can change roles, verification, suspension, moderation =====
 -- (Running statements from the SQL editor, where there is no signed-in user, is allowed.)
 create or replace function public.guard_profile() returns trigger language plpgsql set search_path = public as $$
 begin
-  if auth.uid() is not null and not public.is_admin() then new.role := old.role; end if;
+  if auth.uid() is not null and not public.is_admin() then
+    new.role := old.role;
+    new.buyer_plus_until := old.buyer_plus_until;
+  end if;
   return new;
 end $$;
 drop trigger if exists guard_profile on public.profiles;
@@ -215,6 +246,66 @@ end $$;
 drop trigger if exists guard_product on public.products;
 create trigger guard_product before insert or update on public.products
   for each row execute function public.guard_product();
+
+-- ===== buyer chat limit: 5 businesses free per buyer; Buyer Plus ($1 / 30 days) removes the limit =====
+create or replace function public.guard_thread_limit() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  used int;
+  plus_until timestamptz;
+begin
+  if auth.uid() is null or public.is_admin() then return new; end if;
+  if new.buyer is distinct from auth.uid() then return new; end if;
+  if exists (select 1 from public.threads t where t.buyer = new.buyer and t.store_id = new.store_id) then
+    return new; -- already chatting with this business
+  end if;
+  select buyer_plus_until into plus_until from public.profiles where id = new.buyer;
+  if plus_until is not null and plus_until > now() then return new; end if;
+  select count(distinct t.store_id) into used from public.threads t where t.buyer = new.buyer;
+  if used >= 5 then
+    raise exception 'Free chat limit reached. You can chat with 5 businesses for free. Get Buyer Plus for $1 a month to chat with more.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists guard_thread_limit on public.threads;
+create trigger guard_thread_limit before insert on public.threads
+  for each row execute function public.guard_thread_limit();
+
+-- Admins only: list buyers who asked for Buyer Plus or have it on.
+create or replace function public.admin_buyer_plus()
+returns table (id uuid, name text, phone text, requested boolean, until timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Only admins can see this'; end if;
+  return query
+    select p.id, p.name, p.phone, p.buyer_plus_requested, p.buyer_plus_until
+    from public.profiles p
+    where p.buyer_plus_requested = true
+       or p.buyer_plus_until > now() - interval '30 days'
+    order by p.buyer_plus_requested desc, p.buyer_plus_until desc nulls last
+    limit 200;
+end $$;
+revoke all on function public.admin_buyer_plus() from public, anon;
+grant execute on function public.admin_buyer_plus() to authenticated;
+
+-- Admins only: turn on Buyer Plus for a buyer. Adds days to the current end date, or to today if it ended.
+create or replace function public.set_buyer_plus(p_user uuid, p_days int default 30)
+returns timestamptz language plpgsql security definer set search_path = public as $$
+declare
+  new_until timestamptz;
+begin
+  if not public.is_admin() then raise exception 'Only admins can do this'; end if;
+  if p_days is null or p_days < 1 or p_days > 366 then raise exception 'Days must be between 1 and 366'; end if;
+  update public.profiles
+     set buyer_plus_until = greatest(coalesce(buyer_plus_until, now()), now()) + make_interval(days => p_days),
+         buyer_plus_requested = false
+   where id = p_user
+   returning buyer_plus_until into new_until;
+  if new_until is null then raise exception 'Buyer not found'; end if;
+  return new_until;
+end $$;
+revoke all on function public.set_buyer_plus(uuid, int) from public, anon;
+grant execute on function public.set_buyer_plus(uuid, int) to authenticated;
 
 -- ===== orders are created and updated only by these functions =====
 -- place_order re-checks stock, prices and delivery rules on the server, splits the cart by store,
@@ -264,11 +355,13 @@ begin
       group by x.product_id
     loop
       select * into p from public.products where id = l.product_id for update;
-      if p.status <> 'published' or l.qty < 1 or p.stock < l.qty then
+      if p.status <> 'published' or p.stock < l.qty then
         raise exception 'Not enough stock for %', p.name;
       end if;
-      u := case when p.wholesale_price is not null and p.min_qty is not null and l.qty >= p.min_qty
-                then p.wholesale_price else coalesce(p.sale_price, p.price) end;
+      if l.qty < coalesce(p.min_qty, 1) then
+        raise exception 'Minimum order for % is % units', p.name, coalesce(p.min_qty, 1);
+      end if;
+      u := coalesce(p.sale_price, p.price);
       insert into public.order_items (order_id, product_id, name, qty, price)
       values (new_id, p.id, p.name, l.qty, u);
       update public.products set stock = stock - l.qty where id = p.id;
@@ -300,10 +393,157 @@ begin
   update public.orders set status = p_status where id = o.id;
 end $$;
 
+create or replace function public.set_order_paid(p_order uuid, p_paid boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare o public.orders;
+begin
+  select * into o from public.orders where id = p_order for update;
+  if not found or not public.owns_store(o.store_id) then raise exception 'Order not found'; end if;
+  if o.status = 6 then raise exception 'A cancelled order cannot be changed'; end if;
+  update public.orders set payment_status = case when p_paid then 'paid' else 'unpaid' end where id = o.id;
+end $$;
+
+create or replace function public.my_product_hearts()
+returns table(product_id uuid, hearts bigint)
+language sql stable security definer set search_path = public as $$
+  select w.product_id, count(*)::bigint as hearts
+  from public.wishlist w
+  join public.products p on p.id = w.product_id
+  join public.stores s on s.id = p.store_id
+  where s.owner = auth.uid()
+  group by w.product_id
+$$;
+
+-- ===== admin dashboard: full app data for admins only =====
+create or replace function public.admin_dashboard()
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Only admins can see this'; end if;
+  return jsonb_build_object(
+    'generated_at', now(),
+    'stats', jsonb_build_object(
+      'users', (select count(*) from public.profiles),
+      'stores', (select count(*) from public.stores),
+      'stores_suspended', (select count(*) from public.stores where status = 'suspended'),
+      'verifications_pending', (select count(*) from public.stores where verification = 'pending'),
+      'products', (select count(*) from public.products),
+      'products_published', (select count(*) from public.products where status = 'published'),
+      'orders', (select count(*) from public.orders),
+      'orders_pending', (select count(*) from public.orders where status = 0),
+      'orders_cancelled', (select count(*) from public.orders where status = 6),
+      'unpaid_orders', (select count(*) from public.orders where payment_status = 'unpaid' and status <> 6),
+      'gmv', (select coalesce(sum(oi.qty * oi.price), 0) from public.order_items oi join public.orders o on o.id = oi.order_id where o.status <> 6),
+      'threads', (select count(*) from public.threads),
+      'pending_threads', (select count(*) from public.threads where status = 'pending'),
+      'messages', (select count(*) from public.messages),
+      'plus_active', (select count(*) from public.profiles where buyer_plus_until > now()),
+      'plus_requests', (select count(*) from public.profiles where buyer_plus_requested = true)
+    ),
+    'users', coalesce((select jsonb_agg(to_jsonb(u) order by u.created_at desc nulls last) from (
+      select p.id, p.name, p.username, p.phone, p.address, p.business_type, p.main_category, p.town,
+             p.reg_number, p.description, p.profile_done, p.role, p.buyer_plus_until, p.buyer_plus_requested, p.created_at,
+             au.email, au.last_sign_in_at,
+             (select count(*) from public.stores s where s.owner = p.id)::int as stores,
+             (select count(*) from public.orders o where o.buyer = p.id)::int as orders
+      from public.profiles p left join auth.users au on au.id = p.id
+      order by p.created_at desc nulls last limit 500
+    ) u), '[]'::jsonb),
+    'stores', coalesce((select jsonb_agg(to_jsonb(s) order by s.created_at desc nulls last) from (
+      select st.id, st.owner, st.name, st.slug, st.seller_type, st.category, st.location, st.phone, st.email,
+             st.reg_number, st.verification, st.status, st.featured, st.created_at,
+             coalesce(pf.name, '') as owner_name, pf.username as owner_username, au.email as owner_email,
+             (select count(*) from public.products pr where pr.store_id = st.id)::int as product_count,
+             (select count(*) from public.orders o where o.store_id = st.id)::int as order_count,
+             (select coalesce(sum(oi.qty * oi.price), 0) from public.order_items oi join public.orders o on o.id = oi.order_id where o.store_id = st.id and o.status <> 6) as revenue
+      from public.stores st left join public.profiles pf on pf.id = st.owner left join auth.users au on au.id = st.owner
+      order by st.created_at desc nulls last limit 500
+    ) s), '[]'::jsonb),
+    'products', coalesce((select jsonb_agg(to_jsonb(pr) order by pr.created_at desc nulls last) from (
+      select p.id, p.store_id, st.name as store_name, p.name, p.category, p.price, p.sale_price, p.price_currency,
+             p.price_zig, p.stock, p.min_qty, p.unit, p.status, p.featured, p.moderated, p.created_at,
+             (select count(*) from public.wishlist w where w.product_id = p.id)::int as hearts
+      from public.products p join public.stores st on st.id = p.store_id
+      order by p.created_at desc nulls last limit 500
+    ) pr), '[]'::jsonb),
+    'orders', coalesce((select jsonb_agg(to_jsonb(o) order by o.created_at desc nulls last) from (
+      select o.id, o.num, o.store_id, st.name as store_name, o.buyer, coalesce(pf.name, o.buyer_name) as buyer_name,
+             o.buyer_phone, o.address, o.method, o.status, o.payment_status, o.fee, o.created_at,
+             (select coalesce(sum(oi.qty * oi.price), 0) from public.order_items oi where oi.order_id = o.id) as total,
+             coalesce((select jsonb_agg(jsonb_build_object('name', oi.name, 'qty', oi.qty, 'price', oi.price, 'product_id', oi.product_id)) from public.order_items oi where oi.order_id = o.id), '[]'::jsonb) as items
+      from public.orders o join public.stores st on st.id = o.store_id left join public.profiles pf on pf.id = o.buyer
+      order by o.created_at desc nulls last limit 300
+    ) o), '[]'::jsonb),
+    'threads', coalesce((select jsonb_agg(to_jsonb(t) order by t.last_at desc nulls last) from (
+      select th.id, th.store_id, st.name as store_name, th.buyer, coalesce(pf.name, th.buyer_name) as buyer_name,
+             th.product_id, pr.name as product_name, th.status, th.created_at,
+             (select max(m.created_at) from public.messages m where m.thread_id = th.id) as last_at,
+             (select count(*) from public.messages m where m.thread_id = th.id)::int as message_count,
+             coalesce((select jsonb_agg(jsonb_build_object('sender', m.sender, 'body', m.body, 'created_at', m.created_at) order by m.created_at) from (
+               select m.sender, m.body, m.created_at from public.messages m where m.thread_id = th.id order by m.created_at desc limit 100
+             ) m), '[]'::jsonb) as messages
+      from public.threads th join public.stores st on st.id = th.store_id left join public.profiles pf on pf.id = th.buyer left join public.products pr on pr.id = th.product_id
+      order by th.created_at desc limit 300
+    ) t), '[]'::jsonb)
+  );
+end $$;
+
+-- Admins only: change a user role. You cannot remove your own admin role.
+create or replace function public.admin_set_role(p_user uuid, p_role text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Only admins can do this'; end if;
+  if p_role not in ('user', 'admin') then raise exception 'Invalid role'; end if;
+  if p_user = auth.uid() and p_role <> 'admin' then raise exception 'You cannot remove your own admin role'; end if;
+  update public.profiles set role = p_role where id = p_user;
+  if not found then raise exception 'User not found'; end if;
+end $$;
+
+-- Admins only: change an order status. Cancelling puts the stock back.
+create or replace function public.admin_set_order_status(p_order uuid, p_status int) returns void
+language plpgsql security definer set search_path = public as $$
+declare o public.orders;
+begin
+  if not public.is_admin() then raise exception 'Only admins can do this'; end if;
+  select * into o from public.orders where id = p_order for update;
+  if not found then raise exception 'Order not found'; end if;
+  if p_status is null or p_status < 0 or p_status > 6 then raise exception 'Invalid status'; end if;
+  if o.status = 6 then raise exception 'A cancelled order cannot be changed'; end if;
+  if p_status = 6 then
+    update public.products pr set stock = pr.stock + i.qty
+    from public.order_items i where i.order_id = o.id and pr.id = i.product_id;
+  end if;
+  update public.orders set status = p_status where id = o.id;
+end $$;
+
+-- Admins only: mark an order paid or unpaid.
+create or replace function public.admin_set_order_paid(p_order uuid, p_paid boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare o public.orders;
+begin
+  if not public.is_admin() then raise exception 'Only admins can do this'; end if;
+  select * into o from public.orders where id = p_order for update;
+  if not found then raise exception 'Order not found'; end if;
+  if o.status = 6 then raise exception 'A cancelled order cannot be changed'; end if;
+  update public.orders set payment_status = case when p_paid then 'paid' else 'unpaid' end where id = o.id;
+end $$;
+
+revoke all on function public.admin_dashboard() from public, anon;
+revoke all on function public.admin_set_role(uuid, text) from public, anon;
+revoke all on function public.admin_set_order_status(uuid, int) from public, anon;
+revoke all on function public.admin_set_order_paid(uuid, boolean) from public, anon;
+grant execute on function public.admin_dashboard() to authenticated;
+grant execute on function public.admin_set_role(uuid, text) to authenticated;
+grant execute on function public.admin_set_order_status(uuid, int) to authenticated;
+grant execute on function public.admin_set_order_paid(uuid, boolean) to authenticated;
+
 revoke all on function public.place_order(jsonb, text, text, text, text) from public, anon;
 revoke all on function public.set_order_status(uuid, int) from public, anon;
+revoke all on function public.set_order_paid(uuid, boolean) from public, anon;
+revoke all on function public.my_product_hearts() from public, anon;
 grant execute on function public.place_order(jsonb, text, text, text, text) to authenticated;
 grant execute on function public.set_order_status(uuid, int) to authenticated;
+grant execute on function public.set_order_paid(uuid, boolean) to authenticated;
+grant execute on function public.my_product_hearts() to authenticated;
 
 -- ===== row-level security =====
 do $$
