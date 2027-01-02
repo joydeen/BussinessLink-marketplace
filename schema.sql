@@ -1,3 +1,6 @@
+-- OLD SCHEMA: do not run on the live database. See supabase/migrations.
+do $$ begin raise exception 'schema.sql is out of date and unsafe to run. Use supabase/migrations.'; end $$;
+
 -- BusinessLink Marketplace: database schema.
 -- Run once in Supabase: SQL Editor > New query > paste this file > Run. Safe to run again.
 -- Security lives here (row-level security and functions), not in the web page.
