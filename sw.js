@@ -1,5 +1,5 @@
 /* BusinessLink service worker: makes the app installable and opens the app shell offline. */
-const CACHE = 'bl-shell-v3';
+const CACHE = 'bl-shell-v4';
 const FILES = [
   './',
   'index.html',
